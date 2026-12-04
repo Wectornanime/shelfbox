@@ -1,6 +1,6 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { SearchField, toast } from "@heroui/react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Fab from "@components/fab";
 
 import MiniatureCard from "../components/miniatureCard";
@@ -8,12 +8,20 @@ import MiniatureCard from "../components/miniatureCard";
 import PageHeader from "@/ui/components/pageHeader";
 import { BackIcon, InfoIcon, PlusCircleIcon } from "@/ui/icons";
 import useMiniaturesByCollection from "@/ui/hooks/miniatures/useMiniaturesByCollection";
+import useDebouncedValue from "@/ui/hooks/useDebouncedValue";
 
 export default function ListMiniaturesByCollectionIdPage() {
   const navigate = useNavigate();
   const { collectionId } = useParams<{ collectionId: string }>();
-  const { miniatures, loading, error } =
-    useMiniaturesByCollection(collectionId);
+  const [term, setTerm] = useState("");
+  const debouncedTerm = useDebouncedValue(term);
+  const isSearching = debouncedTerm.trim().length > 0;
+  const { miniatures, loading, error } = useMiniaturesByCollection(
+    collectionId,
+    {
+      term: debouncedTerm,
+    },
+  );
 
   useEffect(() => {
     if (!error) return;
@@ -39,10 +47,18 @@ export default function ListMiniaturesByCollectionIdPage() {
         title="ShelfBox"
       />
 
-      <SearchField name="search">
+      <SearchField
+        name="search"
+        value={term}
+        onChange={setTerm}
+        onClear={() => setTerm("")}
+      >
         <SearchField.Group>
           <SearchField.SearchIcon />
-          <SearchField.Input className="w-70" placeholder="Search..." />
+          <SearchField.Input
+            className="w-70"
+            placeholder="Buscar miniaturas..."
+          />
           <SearchField.ClearButton />
         </SearchField.Group>
       </SearchField>
@@ -50,11 +66,19 @@ export default function ListMiniaturesByCollectionIdPage() {
       <section className="flex justify-center gap-3 flex-wrap">
         <section className="flex justify-center gap-3 flex-wrap">
           {loading ? (
-            <p>Carregando miniaturas...</p>
+            <p>
+              {isSearching
+                ? "Buscando miniaturas..."
+                : "Carregando miniaturas..."}
+            </p>
           ) : error ? (
             <p>Erro ao carregar miniaturas.</p>
           ) : miniatures.length === 0 ? (
-            <p>Nenhuma miniatura cadastrada.</p>
+            <p>
+              {isSearching
+                ? `Nenhuma miniatura encontrada para "${debouncedTerm.trim()}".`
+                : "Nenhuma miniatura cadastrada."}
+            </p>
           ) : (
             miniatures.map((miniature) => (
               <MiniatureCard

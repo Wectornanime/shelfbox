@@ -110,4 +110,127 @@ describe("DexieCollectionRepository", () => {
 
     expect(result).toBeUndefined();
   });
+
+  it("should filter collections by name ignoring case and accents", async () => {
+    const collections: Collection[] = [
+      {
+        id: "collection-1",
+        name: "Coleção Hot Wheels",
+        description: "Miniaturas de carros",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "collection-2",
+        name: "Maisto",
+        description: "Carros em escala",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    ];
+
+    await dexieDatabase.collections.bulkAdd(collections);
+
+    const result = await repository.findAll({ term: "colecao" });
+
+    expect(result).toEqual([collections[0]]);
+  });
+
+  it("should filter collections by description", async () => {
+    const collections: Collection[] = [
+      {
+        id: "collection-1",
+        name: "Hot Wheels",
+        description: "Miniaturas de carros",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "collection-2",
+        name: "Maisto",
+        description: "Carros em escala",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    ];
+
+    await dexieDatabase.collections.bulkAdd(collections);
+
+    const result = await repository.findAll({ term: "ESCALA" });
+
+    expect(result).toEqual([collections[1]]);
+  });
+
+  it("should return all collections when the term is empty", async () => {
+    const collections: Collection[] = [
+      {
+        id: "collection-1",
+        name: "Hot Wheels",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "collection-2",
+        name: "Maisto",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    ];
+
+    await dexieDatabase.collections.bulkAdd(collections);
+
+    const result = await repository.findAll({ term: "   " });
+
+    expect(result).toEqual(collections);
+  });
+
+  it("should return an empty array when no collection matches the term", async () => {
+    await dexieDatabase.collections.bulkAdd([
+      {
+        id: "collection-1",
+        name: "Hot Wheels",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    ]);
+
+    const result = await repository.findAll({ term: "ferrari" });
+
+    expect(result).toEqual([]);
+  });
+
+  it("should apply offset and limit", async () => {
+    const collections: Collection[] = [
+      {
+        id: "collection-1",
+        name: "Hot Wheels",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "collection-2",
+        name: "Maisto",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "collection-3",
+        name: "Matchbox",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "collection-4",
+        name: "Mini GT",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    ];
+
+    await dexieDatabase.collections.bulkAdd(collections);
+
+    const result = await repository.findAll({ offset: 1, limit: 2 });
+
+    expect(result).toEqual([collections[1], collections[2]]);
+  });
 });

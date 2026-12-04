@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
   createCollectionCase,
@@ -6,31 +6,49 @@ import {
 } from "@/app/composition/collection";
 import Collection from "@/domain/entities/Collection";
 import { CreateCollection } from "@/domain/models/collection.model";
+import { SearchParams } from "@/domain/models/search.model";
 import { imageService } from "@/app/composition/imageService";
 
-export default function useCollections() {
+export default function useCollections(params?: SearchParams) {
   const [collections, setCollections] = useState<Collection[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+  const requestRef = useRef(0);
+
+  const term = params?.term;
+  const limit = params?.limit;
+  const offset = params?.offset;
 
   const loadCollections = useCallback(async () => {
+    const requestId = ++requestRef.current;
+
     try {
       setLoading(true);
       setError(null);
 
-      const result = await listCollectionCase.execute();
+      const result = await listCollectionCase.execute({
+        term,
+        limit,
+        offset,
+      });
+
+      if (requestId !== requestRef.current) return;
 
       setCollections(result);
     } catch (error) {
+      if (requestId !== requestRef.current) return;
+
       setError(
         error instanceof Error
           ? error
           : new Error("Failed to load collections."),
       );
     } finally {
-      setLoading(false);
+      if (requestId === requestRef.current) {
+        setLoading(false);
+      }
     }
-  }, []);
+  }, [term, limit, offset]);
 
   const createCollection = useCallback(
     async (
