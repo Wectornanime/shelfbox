@@ -1,5 +1,7 @@
 import Miniature from "@/domain/entities/Miniature";
+import { SearchParams } from "@/domain/models/search.model";
 import MiniatureRepository from "@/domain/repositories/miniature.repository";
+import { matchesSearch } from "@/domain/utils/search";
 import { dexieDatabase } from "@/infrastructure/database";
 
 export default class DexieMiniatureRepository implements MiniatureRepository {
@@ -25,10 +27,35 @@ export default class DexieMiniatureRepository implements MiniatureRepository {
     await dexieDatabase.miniatures.delete(id);
   }
 
-  async findByCollectionId(collectionId: string): Promise<Miniature[]> {
-    return dexieDatabase.miniatures
+  async findByCollectionId(
+    collectionId: string,
+    params?: SearchParams,
+  ): Promise<Miniature[]> {
+    let query = dexieDatabase.miniatures
       .where("collectionId")
-      .equals(collectionId)
-      .toArray();
+      .equals(collectionId);
+
+    const term = params?.term?.trim();
+
+    if (term) {
+      query = query.filter((miniature) =>
+        matchesSearch(term, [
+          miniature.name,
+          miniature.description,
+          miniature.brand,
+          miniature.scale,
+        ]),
+      );
+    }
+
+    if (params?.offset !== undefined) {
+      query = query.offset(params.offset);
+    }
+
+    if (params?.limit !== undefined) {
+      query = query.limit(params.limit);
+    }
+
+    return query.toArray();
   }
 }

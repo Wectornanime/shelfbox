@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { listMiniaturesByCollectionCase } from "@/app/composition/miniature";
 import { imageService } from "@/app/composition/imageService";
 import Miniature from "@/domain/entities/Miniature";
+import { SearchParams } from "@/domain/models/search.model";
 import ImageViewModel from "@/domain/value-objects/ImageViewModel";
 
 interface MiniatureViewModel extends Omit<Miniature, "images"> {
@@ -11,24 +12,42 @@ interface MiniatureViewModel extends Omit<Miniature, "images"> {
 
 export default function useMiniaturesByCollection(
   collectionId: string | undefined,
+  params?: SearchParams,
 ) {
   const [miniatures, setMiniatures] = useState<MiniatureViewModel[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const requestRef = useRef(0);
+
+  const term = params?.term;
+  const limit = params?.limit;
+  const offset = params?.offset;
 
   const loadMiniatures = useCallback(async () => {
     if (!collectionId) {
+      requestRef.current += 1;
       setMiniatures([]);
       setLoading(false);
 
       return;
     }
 
+    const requestId = ++requestRef.current;
+
     try {
       setLoading(true);
       setError(null);
 
-      const result = await listMiniaturesByCollectionCase.execute(collectionId);
+      const result = await listMiniaturesByCollectionCase.execute(
+        collectionId,
+        {
+          term,
+          limit,
+          offset,
+        },
+      );
+
+      if (requestId !== requestRef.current) return;
 
       const miniaturesWithUrls = await Promise.all(
         result.map(async (miniature) => ({
@@ -42,15 +61,21 @@ export default function useMiniaturesByCollection(
         })),
       );
 
+      if (requestId !== requestRef.current) return;
+
       setMiniatures(miniaturesWithUrls);
     } catch (error) {
+      if (requestId !== requestRef.current) return;
+
       setError(
         error instanceof Error ? error.message : "Failed to load miniatures.",
       );
     } finally {
-      setLoading(false);
+      if (requestId === requestRef.current) {
+        setLoading(false);
+      }
     }
-  }, [collectionId]);
+  }, [collectionId, term, limit, offset]);
 
   useEffect(() => {
     loadMiniatures();

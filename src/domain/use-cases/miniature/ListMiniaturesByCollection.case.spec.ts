@@ -89,6 +89,7 @@ describe("ListMiniaturesByCollectionCase", () => {
 
     expect(miniatureRepository.findByCollectionId).toHaveBeenCalledWith(
       collectionId,
+      undefined,
     );
 
     expect(result).toEqual([]);
@@ -133,8 +134,24 @@ describe("ListMiniaturesByCollectionCase", () => {
 
     expect(miniatureRepository.findByCollectionId).toHaveBeenCalledWith(
       collectionId,
+      undefined,
     );
 
     expect(result).toEqual(miniatures);
+  });
+
+  it("should forward the search params to the repository", async () => {
+    const collectionId = "collection-1";
+    const params = { term: "skyline", limit: 10, offset: 0 };
+
+    collectionRepository.findById.mockResolvedValue(validCollection);
+    miniatureRepository.findByCollectionId.mockResolvedValue([]);
+
+    await useCase.execute(collectionId, params);
+
+    expect(miniatureRepository.findByCollectionId).toHaveBeenCalledWith(
+      collectionId,
+      params,
+    );
   });
 });

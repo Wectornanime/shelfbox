@@ -51,4 +51,14 @@ describe("ListCollectionCase", () => {
 
     expect(collectionRepository.findAll).toHaveBeenCalled();
   });
+
+  it("should forward the search params to the repository", async () => {
+    const params = { term: "hot", limit: 10, offset: 0 };
+
+    collectionRepository.findAll.mockResolvedValue([]);
+
+    await useCase.execute(params);
+
+    expect(collectionRepository.findAll).toHaveBeenCalledWith(params);
+  });
 });
