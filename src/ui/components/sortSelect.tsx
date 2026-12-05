@@ -45,7 +45,9 @@ export default function SortSelect<T extends string>({
 
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
-              <p className="text-sm font-semibold text-foreground">Campo</p>
+              <p className="text-sm font-semibold text-foreground mt-2">
+                Campo
+              </p>
               <div className="flex flex-col gap-2">
                 {options.map((option) => {
                   const selected = option.value === sortBy;
@@ -53,7 +55,7 @@ export default function SortSelect<T extends string>({
                   return (
                     <Button
                       key={option.value}
-                      className="justify-start rounded-xl"
+                      className="justify-start rounded-xl w-full"
                       variant={selected ? "primary" : "ghost"}
                       onPress={() => onSortChange(option.value)}
                     >
@@ -70,7 +72,7 @@ export default function SortSelect<T extends string>({
                 aria-label={`Ordenar em ordem ${
                   nextDirection === "asc" ? "crescente" : "decrescente"
                 }`}
-                className="rounded-xl"
+                className="rounded-xl w-full"
                 variant="secondary"
                 onPress={() => onDirectionChange(nextDirection)}
               >
