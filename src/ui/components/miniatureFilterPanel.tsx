@@ -90,44 +90,51 @@ export default function MiniatureFilterPanel({
   const selectedFavorite = filters.favorite?.[0];
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2">
-      <FilterDropdown
-        formatOption={(value) => value}
-        label="Marca"
-        options={loading ? [] : options.brands}
-        selected={selectedBrand}
-        onSelect={(value) => update({ brands: value ? [value] : [] })}
-      />
-      <FilterDropdown
-        formatOption={(value) => value}
-        label="Escala"
-        options={loading ? [] : options.scales}
-        selected={selectedScale}
-        onSelect={(value) => update({ scales: value ? [value] : [] })}
-      />
-      <FilterDropdown
-        formatOption={(value) => String(value)}
-        label="Quantidade"
-        options={loading ? [] : options.quantities}
-        selected={selectedQuantity}
-        onSelect={(value) =>
-          update({ quantities: value === undefined ? [] : [value] })
-        }
-      />
-      <FilterDropdown
-        formatOption={(value) => (value ? "Sim" : "Não")}
-        label="Favorito"
-        options={loading ? [] : options.favorites}
-        selected={selectedFavorite}
-        onSelect={(value) =>
-          update({ favorite: value === undefined ? [] : [value] })
-        }
-      />
-      {active ? (
-        <Button size="sm" variant="ghost" onPress={onClear}>
-          Limpar
-        </Button>
-      ) : null}
+    <div className="w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex w-max min-w-full items-center gap-2 px-1">
+        <FilterDropdown
+          formatOption={(value) => value}
+          label="Marca"
+          options={loading ? [] : options.brands}
+          selected={selectedBrand}
+          onSelect={(value) => update({ brands: value ? [value] : [] })}
+        />
+        <FilterDropdown
+          formatOption={(value) => value}
+          label="Escala"
+          options={loading ? [] : options.scales}
+          selected={selectedScale}
+          onSelect={(value) => update({ scales: value ? [value] : [] })}
+        />
+        <FilterDropdown
+          formatOption={(value) => String(value)}
+          label="Quantidade"
+          options={loading ? [] : options.quantities}
+          selected={selectedQuantity}
+          onSelect={(value) =>
+            update({ quantities: value === undefined ? [] : [value] })
+          }
+        />
+        <FilterDropdown
+          formatOption={(value) => (value ? "Sim" : "Não")}
+          label="Favorito"
+          options={loading ? [] : options.favorites}
+          selected={selectedFavorite}
+          onSelect={(value) =>
+            update({ favorite: value === undefined ? [] : [value] })
+          }
+        />
+        {active ? (
+          <Button
+            className="shrink-0"
+            size="sm"
+            variant="ghost"
+            onPress={onClear}
+          >
+            Limpar
+          </Button>
+        ) : null}
+      </div>
     </div>
   );
 }
