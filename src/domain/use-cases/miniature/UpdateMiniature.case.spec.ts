@@ -20,6 +20,7 @@ describe("UpdateMiniatureCase", () => {
       update: jest.fn(),
       delete: jest.fn(),
       findByCollectionId: jest.fn(),
+      findFilterOptions: jest.fn(),
     };
 
     collectionRepository = {
@@ -142,6 +143,40 @@ describe("UpdateMiniatureCase", () => {
     expect(miniatureRepository.update).not.toHaveBeenCalled();
   });
 
+  it("should reject when the quantity is lower than 1", async () => {
+    miniatureRepository.findById.mockResolvedValue(validMiniature);
+
+    const sut = useCase.execute({
+      id: "valid-id",
+      data: { quantity: 0 },
+    });
+
+    await expect(sut).rejects.toThrow(
+      "The miniature quantity must be an integer greater than or equal to 1.",
+    );
+
+    expect(miniatureRepository.findById).toHaveBeenCalledWith("valid-id");
+    expect(collectionRepository.findById).not.toHaveBeenCalled();
+    expect(miniatureRepository.update).not.toHaveBeenCalled();
+  });
+
+  it("should reject when the quantity is not an integer", async () => {
+    miniatureRepository.findById.mockResolvedValue(validMiniature);
+
+    const sut = useCase.execute({
+      id: "valid-id",
+      data: { quantity: 2.5 },
+    });
+
+    await expect(sut).rejects.toThrow(
+      "The miniature quantity must be an integer greater than or equal to 1.",
+    );
+
+    expect(miniatureRepository.findById).toHaveBeenCalledWith("valid-id");
+    expect(collectionRepository.findById).not.toHaveBeenCalled();
+    expect(miniatureRepository.update).not.toHaveBeenCalled();
+  });
+
   it("should reject when the collectionId is declared empty", async () => {
     miniatureRepository.findById.mockResolvedValue(validMiniature);
 
@@ -212,6 +247,8 @@ describe("UpdateMiniatureCase", () => {
     const newData = {
       scale: "1/64",
       collectionId: "valid-value",
+      quantity: 4,
+      favorite: true,
     };
 
     miniatureRepository.findById.mockResolvedValue(validMiniature);

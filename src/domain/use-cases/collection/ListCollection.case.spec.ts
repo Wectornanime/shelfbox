@@ -53,7 +53,13 @@ describe("ListCollectionCase", () => {
   });
 
   it("should forward the search params to the repository", async () => {
-    const params = { term: "hot", limit: 10, offset: 0 };
+    const params = {
+      term: "hot",
+      limit: 10,
+      offset: 0,
+      sortBy: "name" as const,
+      sortDirection: "asc" as const,
+    };
 
     collectionRepository.findAll.mockResolvedValue([]);
 

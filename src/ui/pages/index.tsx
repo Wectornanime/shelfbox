@@ -4,18 +4,29 @@ import { useEffect, useState } from "react";
 import Fab from "@components/fab";
 
 import CollectionCard from "@/ui/components/collections/collectionCard";
+import SortSelect from "@/ui/components/sortSelect";
 import { PlusCircleIcon } from "@/ui/icons";
 import PageHeader from "@/ui/components/pageHeader";
 import useCollections from "@/ui/hooks/collections/useCollections";
 import useDebouncedValue from "@/ui/hooks/useDebouncedValue";
+import { CollectionSortField, SortDirection } from "@/domain/models/list.model";
+
+const SORT_OPTIONS: Array<{ value: CollectionSortField; label: string }> = [
+  { value: "createdAt", label: "Data de criação" },
+  { value: "name", label: "Nome" },
+];
 
 export default function IndexPage() {
   const navigate = useNavigate();
   const [term, setTerm] = useState("");
+  const [sortBy, setSortBy] = useState<CollectionSortField>("createdAt");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
   const debouncedTerm = useDebouncedValue(term);
   const isSearching = debouncedTerm.trim().length > 0;
   const { collections, loading, error } = useCollections({
     term: debouncedTerm,
+    sortBy,
+    sortDirection,
   });
 
   useEffect(() => {
@@ -45,6 +56,15 @@ export default function IndexPage() {
           <SearchField.ClearButton />
         </SearchField.Group>
       </SearchField>
+
+      <SortSelect
+        ariaLabel="Ordenar coleções"
+        direction={sortDirection}
+        options={SORT_OPTIONS}
+        sortBy={sortBy}
+        onDirectionChange={setSortDirection}
+        onSortChange={setSortBy}
+      />
 
       <section className="flex justify-center gap-3 flex-wrap">
         {loading ? (

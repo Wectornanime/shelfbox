@@ -10,8 +10,11 @@ export default function useMiniatures() {
   async function createMiniature(data: {
     collectionId: string;
     name: string;
+    description?: string;
     brand: string;
     scale: string;
+    quantity?: number;
+    favorite?: boolean;
     image?: File;
   }) {
     try {
@@ -32,8 +35,11 @@ export default function useMiniatures() {
       return await createMiniatureCase.execute({
         collectionId: data.collectionId,
         name: data.name,
+        description: data.description,
         brand: data.brand,
         scale: data.scale,
+        quantity: data.quantity,
+        favorite: data.favorite,
         images: image ? [image] : [],
       });
     } catch (error) {

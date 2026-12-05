@@ -1,5 +1,8 @@
 import Miniature from "@/domain/entities/Miniature";
-import { SearchParams } from "@/domain/models/search.model";
+import {
+  MiniatureFilterOptions,
+  MiniatureListParams,
+} from "@/domain/models/list.model";
 
 export default interface MiniatureRepository {
   create(miniature: Miniature): Promise<void>;
@@ -10,6 +13,8 @@ export default interface MiniatureRepository {
 
   findByCollectionId(
     collectionId: string,
-    params?: SearchParams,
+    params?: MiniatureListParams,
   ): Promise<Miniature[]>;
+
+  findFilterOptions(collectionId: string): Promise<MiniatureFilterOptions>;
 }

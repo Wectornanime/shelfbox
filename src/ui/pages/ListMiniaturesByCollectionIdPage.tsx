@@ -5,23 +5,53 @@ import Fab from "@components/fab";
 
 import MiniatureCard from "../components/miniatureCard";
 
+import MiniatureFilterPanel from "@/ui/components/miniatureFilterPanel";
 import PageHeader from "@/ui/components/pageHeader";
+import SortSelect from "@/ui/components/sortSelect";
 import { BackIcon, InfoIcon, PlusCircleIcon } from "@/ui/icons";
 import useMiniaturesByCollection from "@/ui/hooks/miniatures/useMiniaturesByCollection";
+import useMiniatureFilterOptions from "@/ui/hooks/miniatures/useMiniatureFilterOptions";
 import useDebouncedValue from "@/ui/hooks/useDebouncedValue";
+import {
+  MiniatureFilters,
+  MiniatureSortField,
+  SortDirection,
+} from "@/domain/models/list.model";
+import { countActiveMiniatureFilters } from "@/domain/utils/list";
+
+const SORT_OPTIONS: Array<{ value: MiniatureSortField; label: string }> = [
+  { value: "createdAt", label: "Data de criação" },
+  { value: "name", label: "Nome" },
+  { value: "brand", label: "Marca" },
+  { value: "scale", label: "Escala" },
+];
 
 export default function ListMiniaturesByCollectionIdPage() {
   const navigate = useNavigate();
   const { collectionId } = useParams<{ collectionId: string }>();
   const [term, setTerm] = useState("");
+  const [filters, setFilters] = useState<MiniatureFilters>({});
+  const [sortBy, setSortBy] = useState<MiniatureSortField>("createdAt");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
   const debouncedTerm = useDebouncedValue(term);
   const isSearching = debouncedTerm.trim().length > 0;
+  const activeFilterCount = countActiveMiniatureFilters(filters);
+  const hasFilters = activeFilterCount > 0;
   const { miniatures, loading, error } = useMiniaturesByCollection(
     collectionId,
     {
       term: debouncedTerm,
+      filters,
+      sortBy,
+      sortDirection,
     },
   );
+  const { options: filterOptions, loading: filterOptionsLoading } =
+    useMiniatureFilterOptions(collectionId);
+
+  useEffect(() => {
+    setFilters({});
+  }, [collectionId]);
 
   useEffect(() => {
     if (!error) return;
@@ -63,6 +93,25 @@ export default function ListMiniaturesByCollectionIdPage() {
         </SearchField.Group>
       </SearchField>
 
+      <div className="flex flex-col items-center gap-3">
+        <SortSelect
+          ariaLabel="Ordenar miniaturas"
+          direction={sortDirection}
+          options={SORT_OPTIONS}
+          sortBy={sortBy}
+          onDirectionChange={setSortDirection}
+          onSortChange={setSortBy}
+        />
+
+        <MiniatureFilterPanel
+          filters={filters}
+          loading={filterOptionsLoading}
+          options={filterOptions}
+          onChange={setFilters}
+          onClear={() => setFilters({})}
+        />
+      </div>
+
       <section className="flex justify-center gap-3 flex-wrap">
         <section className="flex justify-center gap-3 flex-wrap">
           {loading ? (
@@ -75,9 +124,13 @@ export default function ListMiniaturesByCollectionIdPage() {
             <p>Erro ao carregar miniaturas.</p>
           ) : miniatures.length === 0 ? (
             <p>
-              {isSearching
-                ? `Nenhuma miniatura encontrada para "${debouncedTerm.trim()}".`
-                : "Nenhuma miniatura cadastrada."}
+              {isSearching && hasFilters
+                ? `Nenhuma miniatura encontrada para "${debouncedTerm.trim()}" com os filtros selecionados.`
+                : isSearching
+                  ? `Nenhuma miniatura encontrada para "${debouncedTerm.trim()}".`
+                  : hasFilters
+                    ? "Nenhuma miniatura encontrada com os filtros selecionados."
+                    : "Nenhuma miniatura cadastrada."}
             </p>
           ) : (
             miniatures.map((miniature) => (

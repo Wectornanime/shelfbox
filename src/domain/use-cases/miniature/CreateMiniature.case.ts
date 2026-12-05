@@ -20,6 +20,14 @@ export default class CreateMiniatureCase {
     if (!/^\s*1[:/]\d+\s*$/.test(data.scale))
       throw new Error("The miniature scale is invalid.");
 
+    if (data.quantity !== undefined) {
+      if (!Number.isInteger(data.quantity) || data.quantity < 1) {
+        throw new Error(
+          "The miniature quantity must be an integer greater than or equal to 1.",
+        );
+      }
+    }
+
     if (!data.collectionId.trim())
       throw new Error("The miniature collection is required.");
 
@@ -33,7 +41,7 @@ export default class CreateMiniatureCase {
     const miniature: Miniature = {
       id: crypto.randomUUID(),
       ...data,
-      favorite: false,
+      favorite: data.favorite ?? false,
       images: data.images ?? [],
       quantity: data.quantity ?? 1,
       createdAt: new Date(),

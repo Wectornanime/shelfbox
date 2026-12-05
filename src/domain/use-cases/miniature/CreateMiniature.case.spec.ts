@@ -16,6 +16,7 @@ describe("CreateMiniatureCase", () => {
       update: jest.fn(),
       delete: jest.fn(),
       findByCollectionId: jest.fn(),
+      findFilterOptions: jest.fn(),
     };
 
     collectionRepository = {
@@ -123,6 +124,38 @@ describe("CreateMiniatureCase", () => {
     expect(miniatureRepository.create).not.toHaveBeenCalled();
   });
 
+  it("should reject a quantity lower than 1", async () => {
+    const miniature = useCase.execute({
+      collectionId: "collection-1",
+      name: "Hot Wheels",
+      brand: "Hot Wheels",
+      scale: "1:64",
+      quantity: 0,
+    });
+
+    await expect(miniature).rejects.toThrow(
+      "The miniature quantity must be an integer greater than or equal to 1.",
+    );
+
+    expect(miniatureRepository.create).not.toHaveBeenCalled();
+  });
+
+  it("should reject a non-integer quantity", async () => {
+    const miniature = useCase.execute({
+      collectionId: "collection-1",
+      name: "Hot Wheels",
+      brand: "Hot Wheels",
+      scale: "1:64",
+      quantity: 1.5,
+    });
+
+    await expect(miniature).rejects.toThrow(
+      "The miniature quantity must be an integer greater than or equal to 1.",
+    );
+
+    expect(miniatureRepository.create).not.toHaveBeenCalled();
+  });
+
   it("should reject a miniature without a collectionId", async () => {
     const miniature = useCase.execute({
       collectionId: "",
@@ -199,6 +232,39 @@ describe("CreateMiniatureCase", () => {
     });
 
     expect(collectionRepository.findById).toHaveBeenCalledWith("collection-1");
+    expect(miniatureRepository.create).toHaveBeenCalledWith(miniature);
+  });
+
+  it("should create a miniature with quantity and favorite", async () => {
+    collectionRepository.findById.mockResolvedValue({
+      id: "collection-1",
+      name: "Hot Wheels",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    const miniature = await useCase.execute({
+      collectionId: "collection-1",
+      name: "Batmobile",
+      brand: "Hot Wheels",
+      scale: "1:64",
+      quantity: 3,
+      favorite: true,
+    });
+
+    expect(miniature).toEqual({
+      id: expect.any(String),
+      collectionId: "collection-1",
+      name: "Batmobile",
+      brand: "Hot Wheels",
+      scale: "1:64",
+      favorite: true,
+      images: [],
+      quantity: 3,
+      createdAt: expect.any(Date),
+      updatedAt: expect.any(Date),
+    });
+
     expect(miniatureRepository.create).toHaveBeenCalledWith(miniature);
   });
 });
