@@ -5,6 +5,7 @@ import {
   MiniatureFilters,
 } from "@/domain/models/list.model";
 import { hasActiveMiniatureFilters } from "@/domain/utils/list";
+import { ChevronDownIcon } from "@/ui/icons";
 
 interface MiniatureFilterPanelProps {
   filters: MiniatureFilters;
@@ -38,7 +39,7 @@ function FilterDropdown<T extends string | number | boolean>({
         className="rounded-xl"
         variant={isActive ? "primary" : "secondary"}
       >
-        {buttonLabel}
+        {buttonLabel} <ChevronDownIcon />
       </Button>
 
       <Popover.Content className="w-56 max-w-[calc(100vw-2rem)]">
@@ -55,7 +56,7 @@ function FilterDropdown<T extends string | number | boolean>({
                 return (
                   <Button
                     key={String(option)}
-                    className="justify-start"
+                    className="justify-start rounded-xl w-full"
                     variant={isSelected ? "primary" : "ghost"}
                     onPress={() => onSelect(isSelected ? undefined : option)}
                   >
@@ -126,7 +127,7 @@ export default function MiniatureFilterPanel({
         />
         {active ? (
           <Button
-            className="shrink-0"
+            className="shrink-0 rounded-xl"
             size="sm"
             variant="ghost"
             onPress={onClear}
