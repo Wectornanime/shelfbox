@@ -13,6 +13,7 @@ export { default as ExpandIcon } from "./ExpandIcon";
 export {
   ArrowLeftIcon as BackIcon,
   CheckCircleIcon,
+  ChevronDownIcon,
   FileExclamationPointIcon as NotFoundIcon,
   HomeIcon,
   InfoIcon,
