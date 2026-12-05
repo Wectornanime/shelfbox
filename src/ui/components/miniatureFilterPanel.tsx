@@ -90,25 +90,39 @@ export default function MiniatureFilterPanel({
   const selectedQuantity = filters.quantities?.[0];
   const selectedFavorite = filters.favorite?.[0];
 
-  return (
-    <div className="w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      <div className="flex w-max min-w-full items-center gap-2 px-1">
+  const filterItems = [
+    {
+      key: "brand",
+      active: selectedBrand !== undefined,
+      node: (
         <FilterDropdown
-          formatOption={(value) => value}
+          formatOption={(value: string) => value}
           label="Marca"
           options={loading ? [] : options.brands}
           selected={selectedBrand}
           onSelect={(value) => update({ brands: value ? [value] : [] })}
         />
+      ),
+    },
+    {
+      key: "scale",
+      active: selectedScale !== undefined,
+      node: (
         <FilterDropdown
-          formatOption={(value) => value}
+          formatOption={(value: string) => value}
           label="Escala"
           options={loading ? [] : options.scales}
           selected={selectedScale}
           onSelect={(value) => update({ scales: value ? [value] : [] })}
         />
+      ),
+    },
+    {
+      key: "quantity",
+      active: selectedQuantity !== undefined,
+      node: (
         <FilterDropdown
-          formatOption={(value) => String(value)}
+          formatOption={(value: number) => String(value)}
           label="Quantidade"
           options={loading ? [] : options.quantities}
           selected={selectedQuantity}
@@ -116,8 +130,14 @@ export default function MiniatureFilterPanel({
             update({ quantities: value === undefined ? [] : [value] })
           }
         />
+      ),
+    },
+    {
+      key: "favorite",
+      active: selectedFavorite !== undefined,
+      node: (
         <FilterDropdown
-          formatOption={(value) => (value ? "Sim" : "Não")}
+          formatOption={(value: boolean) => (value ? "Sim" : "Não")}
           label="Favorito"
           options={loading ? [] : options.favorites}
           selected={selectedFavorite}
@@ -125,6 +145,22 @@ export default function MiniatureFilterPanel({
             update({ favorite: value === undefined ? [] : [value] })
           }
         />
+      ),
+    },
+  ];
+
+  const orderedFilters = [...filterItems].sort(
+    (a, b) => Number(b.active) - Number(a.active),
+  );
+
+  return (
+    <div className="w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex w-max min-w-full items-center gap-2 px-1">
+        {orderedFilters.map((item) => (
+          <div key={item.key} className="shrink-0">
+            {item.node}
+          </div>
+        ))}
         {active ? (
           <Button
             className="shrink-0 rounded-xl"
