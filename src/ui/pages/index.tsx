@@ -41,30 +41,33 @@ export default function IndexPage() {
     <>
       <PageHeader title="ShelfBox" />
 
-      <SearchField
-        name="search"
-        value={term}
-        onChange={setTerm}
-        onClear={() => setTerm("")}
-      >
-        <SearchField.Group>
-          <SearchField.SearchIcon />
-          <SearchField.Input
-            className="w-70"
-            placeholder="Buscar coleções..."
-          />
-          <SearchField.ClearButton />
-        </SearchField.Group>
-      </SearchField>
+      <div className="flex w-full items-center gap-2">
+        <SearchField
+          className="min-w-0 flex-1"
+          name="search"
+          value={term}
+          onChange={setTerm}
+          onClear={() => setTerm("")}
+        >
+          <SearchField.Group>
+            <SearchField.SearchIcon />
+            <SearchField.Input
+              className="w-full"
+              placeholder="Buscar coleções..."
+            />
+            <SearchField.ClearButton />
+          </SearchField.Group>
+        </SearchField>
 
-      <SortSelect
-        ariaLabel="Ordenar coleções"
-        direction={sortDirection}
-        options={SORT_OPTIONS}
-        sortBy={sortBy}
-        onDirectionChange={setSortDirection}
-        onSortChange={setSortBy}
-      />
+        <SortSelect
+          ariaLabel="Ordenar coleções"
+          direction={sortDirection}
+          options={SORT_OPTIONS}
+          sortBy={sortBy}
+          onDirectionChange={setSortDirection}
+          onSortChange={setSortBy}
+        />
+      </div>
 
       <section className="flex justify-center gap-3 flex-wrap">
         {loading ? (

@@ -1,6 +1,7 @@
-import { Button, ListBox, Select } from "@heroui/react";
+import { Button, Popover } from "@heroui/react";
 
 import { SortDirection } from "@/domain/models/list.model";
+import { OrderIcon } from "@/ui/icons";
 
 export interface SortOption<T extends string> {
   value: T;
@@ -25,47 +26,60 @@ export default function SortSelect<T extends string>({
   onSortChange,
 }: SortSelectProps<T>) {
   const nextDirection = direction === "asc" ? "desc" : "asc";
+  const directionLabel = direction === "asc" ? "Crescente" : "Decrescente";
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2">
-      <Select
-        aria-label={ariaLabel}
-        className="min-w-40"
-        selectedKey={sortBy}
-        onSelectionChange={(key) => {
-          if (key === null) return;
-
-          onSortChange(String(key) as T);
-        }}
-      >
-        <Select.Trigger>
-          <Select.Value />
-          <Select.Indicator />
-        </Select.Trigger>
-        <Select.Popover>
-          <ListBox aria-label={ariaLabel}>
-            {options.map((option) => (
-              <ListBox.Item
-                key={option.value}
-                id={option.value}
-                textValue={option.label}
-              >
-                {option.label}
-              </ListBox.Item>
-            ))}
-          </ListBox>
-        </Select.Popover>
-      </Select>
-
+    <Popover>
       <Button
-        aria-label={`Ordenar em ordem ${
-          nextDirection === "asc" ? "crescente" : "decrescente"
-        }`}
+        isIconOnly
+        aria-label={ariaLabel}
+        className="shrink-0 rounded-xl"
         variant="secondary"
-        onPress={() => onDirectionChange(nextDirection)}
       >
-        {direction === "asc" ? "Crescente" : "Decrescente"}
+        <OrderIcon />
       </Button>
-    </div>
+
+      <Popover.Content className="w-72 max-w-[calc(100vw-2rem)]">
+        <Popover.Dialog>
+          <Popover.Heading>{ariaLabel}</Popover.Heading>
+
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <p className="text-sm font-semibold text-foreground">Campo</p>
+              <div className="flex flex-col gap-2">
+                {options.map((option) => {
+                  const selected = option.value === sortBy;
+
+                  return (
+                    <Button
+                      key={option.value}
+                      className="justify-start rounded-xl"
+                      variant={selected ? "primary" : "ghost"}
+                      onPress={() => onSortChange(option.value)}
+                    >
+                      {option.label}
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <p className="text-sm font-semibold text-foreground">Direção</p>
+              <Button
+                aria-label={`Ordenar em ordem ${
+                  nextDirection === "asc" ? "crescente" : "decrescente"
+                }`}
+                className="rounded-xl"
+                variant="secondary"
+                onPress={() => onDirectionChange(nextDirection)}
+              >
+                {directionLabel}
+              </Button>
+            </div>
+          </div>
+        </Popover.Dialog>
+      </Popover.Content>
+    </Popover>
   );
 }

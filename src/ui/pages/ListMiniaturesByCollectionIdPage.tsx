@@ -77,23 +77,24 @@ export default function ListMiniaturesByCollectionIdPage() {
         title="ShelfBox"
       />
 
-      <SearchField
-        name="search"
-        value={term}
-        onChange={setTerm}
-        onClear={() => setTerm("")}
-      >
-        <SearchField.Group>
-          <SearchField.SearchIcon />
-          <SearchField.Input
-            className="w-70"
-            placeholder="Buscar miniaturas..."
-          />
-          <SearchField.ClearButton />
-        </SearchField.Group>
-      </SearchField>
+      <div className="flex w-full items-center gap-2">
+        <SearchField
+          className="min-w-0 flex-1"
+          name="search"
+          value={term}
+          onChange={setTerm}
+          onClear={() => setTerm("")}
+        >
+          <SearchField.Group>
+            <SearchField.SearchIcon />
+            <SearchField.Input
+              className="w-full"
+              placeholder="Buscar miniaturas..."
+            />
+            <SearchField.ClearButton />
+          </SearchField.Group>
+        </SearchField>
 
-      <div className="flex flex-col items-center gap-3">
         <SortSelect
           ariaLabel="Ordenar miniaturas"
           direction={sortDirection}
@@ -102,7 +103,9 @@ export default function ListMiniaturesByCollectionIdPage() {
           onDirectionChange={setSortDirection}
           onSortChange={setSortBy}
         />
+      </div>
 
+      <div className="flex flex-col items-center gap-3">
         <MiniatureFilterPanel
           filters={filters}
           loading={filterOptionsLoading}
