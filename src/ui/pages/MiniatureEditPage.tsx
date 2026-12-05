@@ -5,6 +5,8 @@ import {
   Card,
   Input,
   Label,
+  NumberField,
+  Switch,
   TextArea,
   TextField,
   toast,
@@ -49,6 +51,8 @@ export default function MiniatureEditPage() {
   const [description, setDescription] = useState("");
   const [brand, setBrand] = useState("");
   const [scale, setScale] = useState("");
+  const [quantity, setQuantity] = useState(1);
+  const [favorite, setFavorite] = useState(false);
   const [image, setImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
@@ -92,6 +96,8 @@ export default function MiniatureEditPage() {
     setDescription(miniature.description ?? "");
     setBrand(miniature.brand);
     setScale(miniature.scale);
+    setQuantity(miniature.quantity);
+    setFavorite(miniature.favorite);
 
     let objectUrl: string | null = null;
 
@@ -151,6 +157,8 @@ export default function MiniatureEditPage() {
           description: description || undefined,
           brand,
           scale,
+          quantity: Number.isFinite(quantity) ? quantity : miniature.quantity,
+          favorite,
           ...(newImage && {
             images: [
               {
@@ -319,6 +327,34 @@ export default function MiniatureEditPage() {
                   <Label>Escala</Label>
                   <Input />
                 </TextField>
+
+                <NumberField
+                  className="w-full"
+                  minValue={1}
+                  name="quantity"
+                  value={quantity}
+                  onChange={setQuantity}
+                >
+                  <Label>Quantidade</Label>
+                  <NumberField.Group>
+                    <NumberField.DecrementButton />
+                    <NumberField.Input />
+                    <NumberField.IncrementButton />
+                  </NumberField.Group>
+                </NumberField>
+
+                <Switch
+                  isSelected={favorite}
+                  name="favorite"
+                  onChange={setFavorite}
+                >
+                  <Switch.Content>
+                    <Switch.Control>
+                      <Switch.Thumb />
+                    </Switch.Control>
+                    Favorito
+                  </Switch.Content>
+                </Switch>
               </form>
             </div>
           </section>

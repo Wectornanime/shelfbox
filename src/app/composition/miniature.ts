@@ -2,6 +2,7 @@ import {
   CreateMiniatureCase,
   DeleteMiniatureCase,
   GetMiniatureByIdCase,
+  GetMiniatureFilterOptionsCase,
   ListMiniatureCase,
   ListMiniaturesByCollectionCase,
   UpdateMiniatureCase,
@@ -34,3 +35,8 @@ export const deleteMiniatureCase = new DeleteMiniatureCase(miniatureRepository);
 
 export const listMiniaturesByCollectionCase =
   new ListMiniaturesByCollectionCase(miniatureRepository, collectionRepository);
+
+export const getMiniatureFilterOptionsCase = new GetMiniatureFilterOptionsCase(
+  miniatureRepository,
+  collectionRepository,
+);

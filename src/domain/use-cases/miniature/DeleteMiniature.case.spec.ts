@@ -14,6 +14,7 @@ describe("DeleteMiniatureCase", () => {
       update: jest.fn(),
       delete: jest.fn(),
       findByCollectionId: jest.fn(),
+      findFilterOptions: jest.fn(),
     };
 
     useCase = new DeleteMiniatureCase(miniatureRepository);

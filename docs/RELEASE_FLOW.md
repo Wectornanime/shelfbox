@@ -139,6 +139,26 @@ Quando a `dev` for promovida para `main`, o identificador de pre-release é remo
 
 Apenas nesse momento a tag oficial e a GitHub Release são criadas.
 
+### Alvo de versão temporário (`.release-target.json`)
+
+Em alguns ciclos pode ser necessário fixar a próxima versão estável (por exemplo, entregar ajustes como `0.1.1` mesmo com commits `feat:` no intervalo).
+
+Para isso, crie o arquivo `.release-target.json` na raiz do repositório:
+
+```json
+{
+  "version": "0.1.1"
+}
+```
+
+Enquanto o alvo for maior que a última tag estável e a tag correspondente ainda não existir:
+
+* `npm run release:next` usa `0.1.1` como base, em vez do valor calculado pelo Semantic Release.
+* A `dev` recebe `0.1.1-dev.N`.
+* Se a versão base atual for diferente do alvo, a correção reinicia em `0.1.1-dev.1`.
+
+Após a tag `v0.1.1` ser criada, o override deixa de ser aplicado automaticamente. Remova o `.release-target.json` ao final do ciclo para evitar configurações esquecidas.
+
 ---
 
 ## Detalhamento dos Workflows

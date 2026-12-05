@@ -18,6 +18,7 @@ describe("ListMiniaturesByCollectionCase", () => {
       update: jest.fn(),
       delete: jest.fn(),
       findByCollectionId: jest.fn(),
+      findFilterOptions: jest.fn(),
     };
 
     collectionRepository = {
@@ -142,7 +143,14 @@ describe("ListMiniaturesByCollectionCase", () => {
 
   it("should forward the search params to the repository", async () => {
     const collectionId = "collection-1";
-    const params = { term: "skyline", limit: 10, offset: 0 };
+    const params = {
+      term: "skyline",
+      limit: 10,
+      offset: 0,
+      filters: { brands: ["Hot Wheels"], favorite: [true] },
+      sortBy: "name" as const,
+      sortDirection: "asc" as const,
+    };
 
     collectionRepository.findById.mockResolvedValue(validCollection);
     miniatureRepository.findByCollectionId.mockResolvedValue([]);

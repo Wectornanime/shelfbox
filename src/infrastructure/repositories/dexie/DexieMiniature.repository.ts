@@ -1,6 +1,14 @@
 import Miniature from "@/domain/entities/Miniature";
-import { SearchParams } from "@/domain/models/search.model";
+import {
+  MiniatureFilterOptions,
+  MiniatureListParams,
+} from "@/domain/models/list.model";
 import MiniatureRepository from "@/domain/repositories/miniature.repository";
+import {
+  buildMiniatureFilterOptions,
+  matchesMiniatureFilters,
+  sortMiniatures,
+} from "@/domain/utils/list";
 import { matchesSearch } from "@/domain/utils/search";
 import { dexieDatabase } from "@/infrastructure/database";
 
@@ -29,7 +37,7 @@ export default class DexieMiniatureRepository implements MiniatureRepository {
 
   async findByCollectionId(
     collectionId: string,
-    params?: SearchParams,
+    params?: MiniatureListParams,
   ): Promise<Miniature[]> {
     let query = dexieDatabase.miniatures
       .where("collectionId")
@@ -39,23 +47,42 @@ export default class DexieMiniatureRepository implements MiniatureRepository {
 
     if (term) {
       query = query.filter((miniature) =>
-        matchesSearch(term, [
-          miniature.name,
-          miniature.description,
-          miniature.brand,
-          miniature.scale,
-        ]),
+        matchesSearch(term, [miniature.name, miniature.brand]),
       );
     }
 
-    if (params?.offset !== undefined) {
-      query = query.offset(params.offset);
+    const filters = params?.filters;
+
+    if (filters) {
+      query = query.filter((miniature) =>
+        matchesMiniatureFilters(miniature, filters),
+      );
     }
 
-    if (params?.limit !== undefined) {
-      query = query.limit(params.limit);
+    const sorted = sortMiniatures(
+      await query.toArray(),
+      params?.sortBy,
+      params?.sortDirection,
+    );
+
+    const offset = params?.offset ?? 0;
+    const limit = params?.limit;
+
+    if (limit !== undefined) {
+      return sorted.slice(offset, offset + limit);
     }
 
-    return query.toArray();
+    return offset > 0 ? sorted.slice(offset) : sorted;
+  }
+
+  async findFilterOptions(
+    collectionId: string,
+  ): Promise<MiniatureFilterOptions> {
+    const miniatures = await dexieDatabase.miniatures
+      .where("collectionId")
+      .equals(collectionId)
+      .toArray();
+
+    return buildMiniatureFilterOptions(miniatures);
   }
 }

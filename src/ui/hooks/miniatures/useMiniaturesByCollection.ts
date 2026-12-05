@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { listMiniaturesByCollectionCase } from "@/app/composition/miniature";
 import { imageService } from "@/app/composition/imageService";
 import Miniature from "@/domain/entities/Miniature";
-import { SearchParams } from "@/domain/models/search.model";
+import { MiniatureListParams } from "@/domain/models/list.model";
 import ImageViewModel from "@/domain/value-objects/ImageViewModel";
 
 interface MiniatureViewModel extends Omit<Miniature, "images"> {
@@ -12,7 +12,7 @@ interface MiniatureViewModel extends Omit<Miniature, "images"> {
 
 export default function useMiniaturesByCollection(
   collectionId: string | undefined,
-  params?: SearchParams,
+  params?: MiniatureListParams,
 ) {
   const [miniatures, setMiniatures] = useState<MiniatureViewModel[]>([]);
   const [loading, setLoading] = useState(true);
@@ -22,6 +22,12 @@ export default function useMiniaturesByCollection(
   const term = params?.term;
   const limit = params?.limit;
   const offset = params?.offset;
+  const sortBy = params?.sortBy;
+  const sortDirection = params?.sortDirection;
+  const brands = params?.filters?.brands;
+  const scales = params?.filters?.scales;
+  const quantities = params?.filters?.quantities;
+  const favorite = params?.filters?.favorite;
 
   const loadMiniatures = useCallback(async () => {
     if (!collectionId) {
@@ -44,6 +50,14 @@ export default function useMiniaturesByCollection(
           term,
           limit,
           offset,
+          sortBy,
+          sortDirection,
+          filters: {
+            brands,
+            scales,
+            quantities,
+            favorite,
+          },
         },
       );
 
@@ -75,7 +89,18 @@ export default function useMiniaturesByCollection(
         setLoading(false);
       }
     }
-  }, [collectionId, term, limit, offset]);
+  }, [
+    collectionId,
+    term,
+    limit,
+    offset,
+    sortBy,
+    sortDirection,
+    brands,
+    scales,
+    quantities,
+    favorite,
+  ]);
 
   useEffect(() => {
     loadMiniatures();

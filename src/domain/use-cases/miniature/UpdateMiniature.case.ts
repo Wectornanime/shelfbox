@@ -27,6 +27,14 @@ export default class UpdateMiniatureCase {
       }
     }
 
+    if (data.quantity !== undefined) {
+      if (!Number.isInteger(data.quantity) || data.quantity < 1) {
+        throw new Error(
+          "The miniature quantity must be an integer greater than or equal to 1.",
+        );
+      }
+    }
+
     if (data.collectionId !== undefined) {
       if (!data.collectionId.trim()) {
         throw new Error("The miniature collectionId is required.");

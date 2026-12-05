@@ -48,3 +48,39 @@
 - `c1c06cb` — feat(search): implement db-level search for collections and miniatures
 
 **Data:** 04/12/2026
+
+## ordenacao-e-filtros
+
+**Contexto:** `.ai/workdir/ordenacao-e-filtros/context.md`
+
+**Resumo:** Ordenação nas listagens de coleções e miniaturas, filtros por marca/escala/quantidade/favorito na lista de miniaturas e ajustes de busca, validação de quantidade e favorito nos formulários.
+
+**Arquivos afetados:**
+- `src/domain/models/list.model.ts`
+- `src/domain/models/miniature.model.ts`
+- `src/domain/utils/list.ts`
+- `src/domain/utils/list.spec.ts`
+- `src/domain/repositories/collection.repository.ts`
+- `src/domain/repositories/miniature.repository.ts`
+- `src/domain/use-cases/collection/ListCollection.case.ts`
+- `src/domain/use-cases/miniature/ListMiniaturesByCollection.case.ts`
+- `src/domain/use-cases/miniature/GetMiniatureFilterOptions.case.ts`
+- `src/domain/use-cases/miniature/CreateMiniature.case.ts`
+- `src/domain/use-cases/miniature/UpdateMiniature.case.ts`
+- `src/infrastructure/repositories/dexie/DexieCollection.repository.ts`
+- `src/infrastructure/repositories/dexie/DexieMiniature.repository.ts`
+- `src/ui/components/sortSelect.tsx`
+- `src/ui/components/miniatureFilterPanel.tsx`
+- `src/ui/hooks/collections/useCollections.ts`
+- `src/ui/hooks/miniatures/useMiniaturesByCollection.ts`
+- `src/ui/hooks/miniatures/useMiniatures.ts`
+- `src/ui/hooks/miniatures/useMiniatureFilterOptions.ts`
+- `src/ui/pages/index.tsx`
+- `src/ui/pages/ListMiniaturesByCollectionIdPage.tsx`
+- `src/ui/pages/CreateMiniaturePage.tsx`
+- `src/ui/pages/MiniatureEditPage.tsx`
+
+**Commits:**
+- `c64ad5d` — feat(list): add ordering and miniature filters
+
+**Data:** 04/12/2026

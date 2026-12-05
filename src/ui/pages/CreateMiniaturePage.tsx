@@ -1,4 +1,12 @@
-import { Input, TextField, Label, Card, toast } from "@heroui/react";
+import {
+  Card,
+  Input,
+  Label,
+  NumberField,
+  Switch,
+  TextField,
+  toast,
+} from "@heroui/react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 
@@ -17,6 +25,8 @@ export default function CreateMiniaturePage() {
   const [name, setName] = useState("");
   const [brand, setBrand] = useState("");
   const [scale, setScale] = useState("");
+  const [quantity, setQuantity] = useState(1);
+  const [favorite, setFavorite] = useState(false);
   const [image, setImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
@@ -65,6 +75,8 @@ export default function CreateMiniaturePage() {
         name,
         brand,
         scale,
+        quantity: Number.isFinite(quantity) ? quantity : 1,
+        favorite,
         image: image ? image : undefined,
       });
 
@@ -141,6 +153,34 @@ export default function CreateMiniaturePage() {
                 <Label>Escala</Label>
                 <Input placeholder="Ex.: 1:64" />
               </TextField>
+
+              <NumberField
+                className="w-full"
+                minValue={1}
+                name="quantity"
+                value={quantity}
+                onChange={setQuantity}
+              >
+                <Label>Quantidade</Label>
+                <NumberField.Group>
+                  <NumberField.DecrementButton />
+                  <NumberField.Input />
+                  <NumberField.IncrementButton />
+                </NumberField.Group>
+              </NumberField>
+
+              <Switch
+                isSelected={favorite}
+                name="favorite"
+                onChange={setFavorite}
+              >
+                <Switch.Content>
+                  <Switch.Control>
+                    <Switch.Thumb />
+                  </Switch.Control>
+                  Favorito
+                </Switch.Content>
+              </Switch>
             </form>
           </div>
         </section>

@@ -1,5 +1,5 @@
 import Miniature from "@/domain/entities/Miniature";
-import { SearchParams } from "@/domain/models/search.model";
+import { MiniatureListParams } from "@/domain/models/list.model";
 import CollectionRepository from "@/domain/repositories/collection.repository";
 import MiniatureRepository from "@/domain/repositories/miniature.repository";
 
@@ -11,7 +11,7 @@ export default class ListMiniaturesByCollectionCase {
 
   async execute(
     collectionId: string,
-    params?: SearchParams,
+    params?: MiniatureListParams,
   ): Promise<Miniature[]> {
     if (!collectionId.trim()) {
       throw new Error("The miniature collectionId is required.");

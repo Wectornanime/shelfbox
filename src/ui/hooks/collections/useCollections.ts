@@ -6,10 +6,10 @@ import {
 } from "@/app/composition/collection";
 import Collection from "@/domain/entities/Collection";
 import { CreateCollection } from "@/domain/models/collection.model";
-import { SearchParams } from "@/domain/models/search.model";
+import { CollectionListParams } from "@/domain/models/list.model";
 import { imageService } from "@/app/composition/imageService";
 
-export default function useCollections(params?: SearchParams) {
+export default function useCollections(params?: CollectionListParams) {
   const [collections, setCollections] = useState<Collection[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
@@ -18,6 +18,8 @@ export default function useCollections(params?: SearchParams) {
   const term = params?.term;
   const limit = params?.limit;
   const offset = params?.offset;
+  const sortBy = params?.sortBy;
+  const sortDirection = params?.sortDirection;
 
   const loadCollections = useCallback(async () => {
     const requestId = ++requestRef.current;
@@ -30,6 +32,8 @@ export default function useCollections(params?: SearchParams) {
         term,
         limit,
         offset,
+        sortBy,
+        sortDirection,
       });
 
       if (requestId !== requestRef.current) return;
@@ -48,7 +52,7 @@ export default function useCollections(params?: SearchParams) {
         setLoading(false);
       }
     }
-  }, [term, limit, offset]);
+  }, [term, limit, offset, sortBy, sortDirection]);
 
   const createCollection = useCallback(
     async (

@@ -13,6 +13,7 @@ export { default as ExpandIcon } from "./ExpandIcon";
 export {
   ArrowLeftIcon as BackIcon,
   CheckCircleIcon,
+  ChevronDownIcon,
   FileExclamationPointIcon as NotFoundIcon,
   HomeIcon,
   InfoIcon,
@@ -20,4 +21,5 @@ export {
   PlusCircleIcon,
   SaveIcon,
   TrashIcon,
+  ArrowUpDownIcon as OrderIcon,
 } from "lucide-react";
