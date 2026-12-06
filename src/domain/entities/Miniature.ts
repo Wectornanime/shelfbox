@@ -10,6 +10,7 @@ export default interface Miniature {
   images: Image[];
   quantity: number;
   favorite: boolean;
+  acquired: boolean;
   acquiredAt?: Date;
   createdAt: Date;
   updatedAt: Date;

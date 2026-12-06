@@ -19,6 +19,10 @@ import { BackIcon, SaveIcon, TrashIcon } from "@/ui/icons";
 import useMiniature from "@/ui/hooks/miniatures/useMiniature";
 import useDeleteMiniature from "@/ui/hooks/miniatures/useDeleteMiniature";
 import useUpdateMiniature from "@/ui/hooks/miniatures/useUpdateMiniature";
+import {
+  formatDateInputValue,
+  parseDateInputValue,
+} from "@/ui/utils/dateInput";
 import { imageService } from "@/app/composition/imageService";
 
 export default function MiniatureEditPage() {
@@ -53,6 +57,8 @@ export default function MiniatureEditPage() {
   const [scale, setScale] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [favorite, setFavorite] = useState(false);
+  const [acquired, setAcquired] = useState(true);
+  const [acquiredAt, setAcquiredAt] = useState("");
   const [image, setImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
@@ -98,6 +104,8 @@ export default function MiniatureEditPage() {
     setScale(miniature.scale);
     setQuantity(miniature.quantity);
     setFavorite(miniature.favorite);
+    setAcquired(miniature.acquired);
+    setAcquiredAt(formatDateInputValue(miniature.acquiredAt));
 
     let objectUrl: string | null = null;
 
@@ -159,6 +167,8 @@ export default function MiniatureEditPage() {
           scale,
           quantity: Number.isFinite(quantity) ? quantity : miniature.quantity,
           favorite,
+          acquired,
+          acquiredAt: parseDateInputValue(acquiredAt),
           ...(newImage && {
             images: [
               {
@@ -342,6 +352,35 @@ export default function MiniatureEditPage() {
                     <NumberField.IncrementButton />
                   </NumberField.Group>
                 </NumberField>
+
+                <Switch
+                  isSelected={acquired}
+                  name="acquired"
+                  onChange={(value) => {
+                    setAcquired(value);
+
+                    if (!value) setAcquiredAt("");
+                  }}
+                >
+                  <Switch.Content>
+                    <Switch.Control>
+                      <Switch.Thumb />
+                    </Switch.Control>
+                    Adquirido
+                  </Switch.Content>
+                </Switch>
+
+                <TextField
+                  className="w-full"
+                  isDisabled={!acquired}
+                  name="acquiredAt"
+                  type="date"
+                  value={acquiredAt}
+                  onChange={setAcquiredAt}
+                >
+                  <Label>Data de aquisição</Label>
+                  <Input />
+                </TextField>
 
                 <Switch
                   isSelected={favorite}

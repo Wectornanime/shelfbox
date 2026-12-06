@@ -34,14 +34,31 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <BrowserRouter>
-      <Provider>
-        <MobileLayout>
-          <App />
-        </MobileLayout>
-      </Provider>
-    </BrowserRouter>
-  </React.StrictMode>,
-);
+async function bootstrap() {
+  if (import.meta.env.DEV) {
+    try {
+      const { setupDevSeed } = await import("./dev/seed");
+
+      await setupDevSeed();
+    } catch (error) {
+      globalThis.console.error(
+        "[ShelfBox Dev] Não foi possível preparar o seed de desenvolvimento.",
+        error,
+      );
+    }
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")!).render(
+    <React.StrictMode>
+      <BrowserRouter>
+        <Provider>
+          <MobileLayout>
+            <App />
+          </MobileLayout>
+        </Provider>
+      </BrowserRouter>
+    </React.StrictMode>,
+  );
+}
+
+void bootstrap();

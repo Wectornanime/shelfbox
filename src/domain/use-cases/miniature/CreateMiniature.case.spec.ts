@@ -225,6 +225,7 @@ describe("CreateMiniatureCase", () => {
       brand: "Hot Wheels",
       scale: "1:64",
       favorite: false,
+      acquired: true,
       images: [],
       quantity: 1,
       createdAt: expect.any(Date),
@@ -259,6 +260,7 @@ describe("CreateMiniatureCase", () => {
       brand: "Hot Wheels",
       scale: "1:64",
       favorite: true,
+      acquired: true,
       images: [],
       quantity: 3,
       createdAt: expect.any(Date),
@@ -266,5 +268,71 @@ describe("CreateMiniatureCase", () => {
     });
 
     expect(miniatureRepository.create).toHaveBeenCalledWith(miniature);
+  });
+
+  it("should create an unacquired miniature without acquisition date", async () => {
+    collectionRepository.findById.mockResolvedValue({
+      id: "collection-1",
+      name: "Hot Wheels",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    const miniature = await useCase.execute({
+      collectionId: "collection-1",
+      name: "Batmobile",
+      brand: "Hot Wheels",
+      scale: "1:64",
+      acquired: false,
+      acquiredAt: new Date("2026-01-01T00:00:00.000Z"),
+    });
+
+    expect(miniature.acquired).toBe(false);
+    expect(miniature.acquiredAt).toBeUndefined();
+  });
+
+  it("should create an acquired miniature with acquisition date", async () => {
+    collectionRepository.findById.mockResolvedValue({
+      id: "collection-1",
+      name: "Hot Wheels",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    const acquiredAt = new Date("2026-01-01T00:00:00.000Z");
+
+    const miniature = await useCase.execute({
+      collectionId: "collection-1",
+      name: "Batmobile",
+      brand: "Hot Wheels",
+      scale: "1:64",
+      acquired: true,
+      acquiredAt,
+    });
+
+    expect(miniature.acquired).toBe(true);
+    expect(miniature.acquiredAt).toEqual(acquiredAt);
+  });
+
+  it("should reject an invalid acquisition date", async () => {
+    collectionRepository.findById.mockResolvedValue({
+      id: "collection-1",
+      name: "Hot Wheels",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    await expect(
+      useCase.execute({
+        collectionId: "collection-1",
+        name: "Batmobile",
+        brand: "Hot Wheels",
+        scale: "1:64",
+        acquired: true,
+        acquiredAt: new Date("invalid"),
+      }),
+    ).rejects.toThrow("The miniature acquisition date is invalid.");
+
+    expect(miniatureRepository.create).not.toHaveBeenCalled();
   });
 });

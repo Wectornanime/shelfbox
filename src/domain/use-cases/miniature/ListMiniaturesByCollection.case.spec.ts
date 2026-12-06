@@ -107,6 +107,7 @@ describe("ListMiniaturesByCollectionCase", () => {
         brand: "Hot Wheels" as const,
         scale: "1:64",
         favorite: false,
+        acquired: true,
         images: [],
         quantity: 1,
         createdAt: new Date(),
@@ -119,6 +120,7 @@ describe("ListMiniaturesByCollectionCase", () => {
         brand: "Maisto" as const,
         scale: "1:18",
         favorite: true,
+        acquired: false,
         images: [],
         quantity: 1,
         createdAt: new Date(),
@@ -147,7 +149,11 @@ describe("ListMiniaturesByCollectionCase", () => {
       term: "skyline",
       limit: 10,
       offset: 0,
-      filters: { brands: ["Hot Wheels"], favorite: [true] },
+      filters: {
+        brands: ["Hot Wheels"],
+        favorite: [true],
+        acquired: [false],
+      },
       sortBy: "name" as const,
       sortDirection: "asc" as const,
     };

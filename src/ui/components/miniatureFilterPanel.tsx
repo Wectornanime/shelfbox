@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { Button, Popover } from "@heroui/react";
 
 import {
@@ -19,7 +21,7 @@ interface FilterDropdownProps<T extends string | number | boolean> {
   label: string;
   options: T[];
   selected?: T;
-  formatOption: (value: T) => string;
+  formatOption: (value: T) => ReactNode;
   onSelect: (value: T | undefined) => void;
 }
 
@@ -31,7 +33,13 @@ function FilterDropdown<T extends string | number | boolean>({
   onSelect,
 }: FilterDropdownProps<T>) {
   const isActive = selected !== undefined;
-  const buttonLabel = isActive ? formatOption(selected) : label;
+  const buttonLabel = isActive ? (
+    <span className="flex items-center gap-2">
+      {label}: {formatOption(selected)}
+    </span>
+  ) : (
+    label
+  );
 
   return (
     <Popover>
@@ -56,6 +64,11 @@ function FilterDropdown<T extends string | number | boolean>({
                 return (
                   <Button
                     key={String(option)}
+                    aria-label={
+                      typeof option === "boolean"
+                        ? `${label}: ${option ? "Sim" : "Não"}`
+                        : undefined
+                    }
                     className="justify-start rounded-xl w-full"
                     variant={isSelected ? "primary" : "ghost"}
                     onPress={() => onSelect(isSelected ? undefined : option)}
@@ -89,6 +102,7 @@ export default function MiniatureFilterPanel({
   const selectedScale = filters.scales?.[0];
   const selectedQuantity = filters.quantities?.[0];
   const selectedFavorite = filters.favorite?.[0];
+  const selectedAcquired = filters.acquired?.[0];
 
   const filterItems = [
     {
@@ -133,11 +147,26 @@ export default function MiniatureFilterPanel({
       ),
     },
     {
+      key: "acquired",
+      active: selectedAcquired !== undefined,
+      node: (
+        <FilterDropdown
+          formatOption={(value: boolean) => String(value ? "Sim" : "Não")}
+          label="Adquirido"
+          options={loading ? [] : options.acquired}
+          selected={selectedAcquired}
+          onSelect={(value) =>
+            update({ acquired: value === undefined ? [] : [value] })
+          }
+        />
+      ),
+    },
+    {
       key: "favorite",
       active: selectedFavorite !== undefined,
       node: (
         <FilterDropdown
-          formatOption={(value: boolean) => (value ? "Sim" : "Não")}
+          formatOption={(value: boolean) => String(value ? "Sim" : "Não")}
           label="Favorito"
           options={loading ? [] : options.favorites}
           selected={selectedFavorite}

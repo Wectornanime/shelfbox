@@ -11,6 +11,7 @@ import SortSelect from "@/ui/components/sortSelect";
 import { BackIcon, InfoIcon, PlusCircleIcon } from "@/ui/icons";
 import useMiniaturesByCollection from "@/ui/hooks/miniatures/useMiniaturesByCollection";
 import useMiniatureFilterOptions from "@/ui/hooks/miniatures/useMiniatureFilterOptions";
+import useUpdateMiniature from "@/ui/hooks/miniatures/useUpdateMiniature";
 import useDebouncedValue from "@/ui/hooks/useDebouncedValue";
 import {
   MiniatureFilters,
@@ -24,6 +25,8 @@ const SORT_OPTIONS: Array<{ value: MiniatureSortField; label: string }> = [
   { value: "name", label: "Nome" },
   { value: "brand", label: "Marca" },
   { value: "scale", label: "Escala" },
+  { value: "favorite", label: "Favorito" },
+  { value: "acquired", label: "Adquirido" },
 ];
 
 export default function ListMiniaturesByCollectionIdPage() {
@@ -37,7 +40,7 @@ export default function ListMiniaturesByCollectionIdPage() {
   const isSearching = debouncedTerm.trim().length > 0;
   const activeFilterCount = countActiveMiniatureFilters(filters);
   const hasFilters = activeFilterCount > 0;
-  const { miniatures, loading, error } = useMiniaturesByCollection(
+  const { miniatures, loading, error, reload } = useMiniaturesByCollection(
     collectionId,
     {
       term: debouncedTerm,
@@ -46,8 +49,30 @@ export default function ListMiniaturesByCollectionIdPage() {
       sortDirection,
     },
   );
-  const { options: filterOptions, loading: filterOptionsLoading } =
-    useMiniatureFilterOptions(collectionId);
+  const {
+    options: filterOptions,
+    loading: filterOptionsLoading,
+    reload: reloadFilterOptions,
+  } = useMiniatureFilterOptions(collectionId);
+  const { updateMiniature } = useUpdateMiniature();
+
+  async function updateMiniatureFields(
+    id: string,
+    data: { favorite?: boolean; acquired?: boolean },
+  ) {
+    try {
+      await updateMiniature({ id, data });
+
+      await Promise.all([reload(), reloadFilterOptions()]);
+    } catch (error) {
+      toast.danger("Erro ao atualizar miniatura", {
+        description:
+          error instanceof Error
+            ? error.message
+            : "Não foi possível atualizar a miniatura.",
+      });
+    }
+  }
 
   useEffect(() => {
     setFilters({});
@@ -139,9 +164,21 @@ export default function ListMiniaturesByCollectionIdPage() {
             miniatures.map((miniature) => (
               <MiniatureCard
                 key={miniature.id}
+                acquired={miniature.acquired}
+                favorite={miniature.favorite}
                 id={miniature.id}
                 image={miniature.images[0]}
                 title={miniature.name}
+                onToggleAcquired={() =>
+                  updateMiniatureFields(miniature.id, {
+                    acquired: !miniature.acquired,
+                  })
+                }
+                onToggleFavorite={() =>
+                  updateMiniatureFields(miniature.id, {
+                    favorite: !miniature.favorite,
+                  })
+                }
               />
             ))
           )}

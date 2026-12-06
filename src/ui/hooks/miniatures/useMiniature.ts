@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { getMiniatureByIdCase } from "@/app/composition/miniature";
 import Miniature from "@/domain/entities/Miniature";
@@ -7,6 +7,11 @@ export default function useMiniature(miniatureId: string | undefined) {
   const [miniature, setMiniature] = useState<Miniature | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const reload = useCallback(() => {
+    setReloadKey((value) => value + 1);
+  }, []);
 
   useEffect(() => {
     async function load() {
@@ -41,11 +46,13 @@ export default function useMiniature(miniatureId: string | undefined) {
     }
 
     load();
-  }, [miniatureId]);
+  }, [miniatureId, reloadKey]);
 
   return {
     miniature,
     loading,
     error,
+    reload,
+    setMiniature,
   };
 }

@@ -19,6 +19,19 @@ export default class ShelfBoxDatabase extends Dexie {
   constructor() {
     super(DATABASE_NAME);
 
-    this.version(DATABASE_VERSION).stores(DATABASE_SCHEMA);
+    this.version(1).stores(DATABASE_SCHEMA);
+
+    this.version(DATABASE_VERSION)
+      .stores(DATABASE_SCHEMA)
+      .upgrade((transaction) =>
+        transaction
+          .table<Miniature, string>("miniatures")
+          .toCollection()
+          .modify((miniature) => {
+            if (miniature.acquired === undefined) {
+              miniature.acquired = true;
+            }
+          }),
+      );
   }
 }

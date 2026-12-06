@@ -90,6 +90,10 @@ export function sortMiniatures(
         return compareText(a.brand, b.brand);
       case "scale":
         return compareScale(a.scale, b.scale);
+      case "favorite":
+        return Number(a.favorite) - Number(b.favorite);
+      case "acquired":
+        return Number(a.acquired) - Number(b.acquired);
       default:
         return a.createdAt.getTime() - b.createdAt.getTime();
     }
@@ -126,7 +130,7 @@ export function matchesMiniatureFilters(
 ): boolean {
   if (!filters) return true;
 
-  const { brands, scales, quantities, favorite } = filters;
+  const { brands, scales, quantities, favorite, acquired } = filters;
 
   if (brands && brands.length > 0) {
     if (!matchesAnyText(miniature.brand, brands)) return false;
@@ -144,6 +148,10 @@ export function matchesMiniatureFilters(
     if (!favorite.includes(miniature.favorite)) return false;
   }
 
+  if (acquired && acquired.length > 0) {
+    if (!acquired.includes(miniature.acquired)) return false;
+  }
+
   return true;
 }
 
@@ -154,7 +162,8 @@ export function hasActiveMiniatureFilters(filters?: MiniatureFilters): boolean {
     filters.brands?.length ||
       filters.scales?.length ||
       filters.quantities?.length ||
-      filters.favorite?.length,
+      filters.favorite?.length ||
+      filters.acquired?.length,
   );
 }
 
@@ -167,7 +176,8 @@ export function countActiveMiniatureFilters(
     (filters.brands?.length ?? 0) +
     (filters.scales?.length ?? 0) +
     (filters.quantities?.length ?? 0) +
-    (filters.favorite?.length ?? 0)
+    (filters.favorite?.length ?? 0) +
+    (filters.acquired?.length ?? 0)
   );
 }
 
@@ -194,10 +204,12 @@ export function buildMiniatureFilterOptions(
 ): MiniatureFilterOptions {
   const quantities = new Set<number>();
   const favorites = new Set<boolean>();
+  const acquired = new Set<boolean>();
 
   for (const miniature of miniatures) {
     quantities.add(miniature.quantity);
     favorites.add(miniature.favorite);
+    acquired.add(miniature.acquired);
   }
 
   return {
@@ -209,5 +221,6 @@ export function buildMiniatureFilterOptions(
     ),
     quantities: [...quantities].sort((a, b) => a - b),
     favorites: [...favorites].sort((a, b) => Number(b) - Number(a)),
+    acquired: [...acquired].sort((a, b) => Number(b) - Number(a)),
   };
 }

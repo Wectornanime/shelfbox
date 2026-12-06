@@ -149,7 +149,31 @@ Toda task DEVE ser classificada com:
 - **Priority**: `None` (0), `Urgent` (1), `High` (2), `Medium` (3), `Low` (4).
 - **Milestone**: `MVP` (concluído) ou `V2 - login and sync`. Novas entregas DEVEM entrar em um milestone existente ou em um novo milestone do projeto.
 
-#### 7.3 Estrutura da task
+#### 7.3 Subtasks
+
+Subtasks DEVEM ser criadas no Linear como sub-issues de uma task pai. Elas são indicadas quando a entrega:
+
+- envolve partes independentes que podem ser implementadas, testadas ou revisadas separadamente;
+- tem escopo suficientemente grande para gerar mais de uma entrega;
+- precisa de acompanhamento próprio de progresso.
+
+NÃO criar subtasks para:
+
+- checklist de implementação de uma entrega única;
+- passos que não têm valor entregável isolado;
+- pequenos ajustes que cabem na task original.
+
+Regras:
+
+- As subtasks DEVEM ser criadas durante o refinamento (`Preparing`), antes do início da implementação. Se forem descobertas durante o desenvolvimento, DEVEM ser criadas e vinculadas imediatamente.
+- A task pai DEVE conter o objetivo e o escopo geral; cada subtask DEVE conter objetivo, escopo, comportamento esperado, abordagem técnica e critérios de aceite próprios.
+- Cada subtask DEVE ter vínculo de sub-issue com a task pai.
+- Tipo, área, prioridade e milestone DEVEM ser herdados da task pai, salvo justificativa explícita.
+- A task pai DEVE permanecer como guarda-chuva e NÃO DEVE ir para `Done` antes de todas as subtasks estarem concluídas conforme o fluxo da seção 7.5.
+- Se uma subtask for cancelada ou duplicada, a justificativa DEVE ser registrada na task pai.
+- O progresso e as mudanças de status DEVEM ser registrados na task pai e na subtask correspondente.
+
+#### 7.4 Estrutura da task
 
 Tasks de implementação DEVEM seguir o modelo usado em `WEC-46`:
 
@@ -175,10 +199,10 @@ Branch, arquivos impactados, detalhes de implementação, testes e riscos.
 >>>
 ```
 
-#### 7.4 Fluxo de execução (para o assistente)
+#### 7.5 Fluxo de execução (para o assistente)
 
 1. **Selecionar**: pegar a próxima task em `Todo`, respeitando `Priority` e o milestone atual. Se a task estiver em `Backlog`, movê-la para `Todo` ou `Preparing` antes de começar.
-2. **Preparar** → `Preparing`: mover para `Preparing` enquanto se refina escopo e critérios de aceite.
+2. **Preparar** → `Preparing`: mover para `Preparing` enquanto se refina escopo e critérios de aceite; criar subtasks quando aplicável (seção 7.3).
 3. **Iniciar** → `In Progress`: mover para `In Progress` e criar a branch a partir de `dev` com prefixo do tipo + ID da task (usar o campo `gitBranchName` da issue como referência):
    - `feature/wec-46-barra-de-busca`
    - `fix/wec-34-corrigir-renderizacao...`
@@ -190,7 +214,7 @@ Branch, arquivos impactados, detalhes de implementação, testes e riscos.
 8. **Concluir** → `Done`: mover para `Done` somente quando a mudança for aprovada e mergeada em `main` (promoção de `dev` → `main` via PR separado).
 9. **Registrar contexto**: criar/atualizar `.ai/workdir/<projeto>/context.md` (regras 1–3).
 
-#### 7.5 Vínculo com Git
+#### 7.6 Vínculo com Git
 
 - Os commits DEVEM seguir Conventional Commits e DEVEM referenciar a task (`WEC-<n>`) no título ou no corpo.
 - O título do PR DEVE seguir Conventional Commits e DEVE ser consistente com o tipo da task.

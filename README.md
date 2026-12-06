@@ -99,6 +99,20 @@ npm install
 npm run dev
 ```
 
+### Seed de desenvolvimento
+
+Ao executar `npm run dev`, o IndexedDB é preenchido automaticamente apenas quando não há coleções nem miniaturas cadastradas. O seed é exclusivo do ambiente de desenvolvimento e não é incluído no build de produção.
+
+Com os comandos abaixo no console do navegador:
+
+```js
+await shelfboxDev.status(); // mostra as contagens de coleções, miniaturas e imagens
+await shelfboxDev.fill();   // preenche apenas se o banco estiver vazio
+await shelfboxDev.clear();  // remove todos os dados
+await shelfboxDev.reset();  // limpa e preenche novamente
+shelfboxDev.help();         // lista os comandos disponíveis
+```
+
 ### Build
 
 ```bash

@@ -12,14 +12,20 @@ export { default as ExpandIcon } from "./ExpandIcon";
 
 export {
   ArrowLeftIcon as BackIcon,
+  ArrowUpDownIcon as OrderIcon,
+  ListSortAscendingIcon,
+  ListSortDescendingIcon,
   CheckCircleIcon,
   ChevronDownIcon,
   FileExclamationPointIcon as NotFoundIcon,
+  Heart as HeartOutlineIcon,
+  CircleX as XCircleIcon,
   HomeIcon,
   InfoIcon,
+  PackageCheck as AcquiredIcon,
+  PackageX as NotAcquiredIcon,
   PencilIcon as EditIcon,
   PlusCircleIcon,
   SaveIcon,
   TrashIcon,
-  ArrowUpDownIcon as OrderIcon,
 } from "lucide-react";

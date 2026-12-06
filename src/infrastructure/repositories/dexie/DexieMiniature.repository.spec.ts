@@ -13,6 +13,7 @@ function createMiniature(overrides: Partial<Miniature> = {}): Miniature {
     images: [],
     quantity: 1,
     favorite: false,
+    acquired: true,
     createdAt: new Date("2026-01-01T00:00:00.000Z"),
     updatedAt: new Date("2026-01-01T00:00:00.000Z"),
     ...overrides,
@@ -262,12 +263,14 @@ describe("DexieMiniatureRepository", () => {
       scale: "1:64",
       quantity: 1,
       favorite: false,
+      acquired: true,
     });
     const second = createMiniature({
       id: "miniature-2",
       scale: "1:18",
       quantity: 2,
       favorite: true,
+      acquired: false,
     });
     const third = createMiniature({
       id: "miniature-3",
@@ -275,6 +278,7 @@ describe("DexieMiniatureRepository", () => {
       scale: "1:64",
       quantity: 2,
       favorite: true,
+      acquired: true,
     });
 
     await dexieDatabase.miniatures.bulkAdd([first, second, third]);
@@ -286,6 +290,7 @@ describe("DexieMiniatureRepository", () => {
           scales: ["1:64"],
           quantities: [2],
           favorite: [true],
+          acquired: [true],
         },
       },
     );
@@ -301,6 +306,25 @@ describe("DexieMiniatureRepository", () => {
 
     expect(byScaleQuantityAndFavorite).toEqual([third]);
     expect(byBrandAndQuantity).toEqual([first]);
+  });
+
+  it("should filter miniatures by acquired state", async () => {
+    const acquired = createMiniature({
+      id: "miniature-1",
+      acquired: true,
+    });
+    const pending = createMiniature({
+      id: "miniature-2",
+      acquired: false,
+    });
+
+    await dexieDatabase.miniatures.bulkAdd([acquired, pending]);
+
+    const result = await repository.findByCollectionId("collection-1", {
+      filters: { acquired: [false] },
+    });
+
+    expect(result).toEqual([pending]);
   });
 
   it("should combine the search term and filters using AND", async () => {
@@ -368,6 +392,7 @@ describe("DexieMiniatureRepository", () => {
         scale: "1:64",
         quantity: 3,
         favorite: false,
+        acquired: false,
       }),
       createMiniature({
         id: "miniature-2",
@@ -375,6 +400,7 @@ describe("DexieMiniatureRepository", () => {
         scale: "1:18",
         quantity: 1,
         favorite: true,
+        acquired: true,
       }),
       createMiniature({
         id: "miniature-3",
@@ -382,6 +408,7 @@ describe("DexieMiniatureRepository", () => {
         scale: "1:64",
         quantity: 2,
         favorite: true,
+        acquired: false,
       }),
       createMiniature({
         id: "miniature-4",
@@ -390,6 +417,7 @@ describe("DexieMiniatureRepository", () => {
         scale: "1:6",
         quantity: 5,
         favorite: true,
+        acquired: true,
       }),
     ];
 
@@ -402,6 +430,7 @@ describe("DexieMiniatureRepository", () => {
       scales: ["1:18", "1:64"],
       quantities: [1, 2, 3],
       favorites: [true, false],
+      acquired: [true, false],
     });
   });
 
@@ -413,6 +442,7 @@ describe("DexieMiniatureRepository", () => {
       scales: [],
       quantities: [],
       favorites: [],
+      acquired: [],
     });
   });
 });

@@ -28,6 +28,7 @@ export default function useMiniaturesByCollection(
   const scales = params?.filters?.scales;
   const quantities = params?.filters?.quantities;
   const favorite = params?.filters?.favorite;
+  const acquired = params?.filters?.acquired;
 
   const loadMiniatures = useCallback(async () => {
     if (!collectionId) {
@@ -57,6 +58,7 @@ export default function useMiniaturesByCollection(
             scales,
             quantities,
             favorite,
+            acquired,
           },
         },
       );
@@ -100,6 +102,7 @@ export default function useMiniaturesByCollection(
     scales,
     quantities,
     favorite,
+    acquired,
   ]);
 
   useEffect(() => {
