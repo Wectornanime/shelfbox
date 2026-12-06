@@ -89,7 +89,7 @@
 
 **Contexto:** `.ai/workdir/melhoria-de-sistema/context.md`
 
-**Resumo:** Estado de aquisição das miniaturas, filtro dedicado, grayscale, ações rápidas de favorito/adquirido e data de aquisição nos formulários e no detalhe.
+**Resumo:** Estado de aquisição das miniaturas, filtro dedicado, grayscale, ações rápidas de favorito/adquirido, data de aquisição nos formulários e no detalhe, ordenação por favorito/adquirido e ícones de estado.
 
 **Arquivos afetados:**
 - `src/domain/entities/Miniature.ts`

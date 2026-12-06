@@ -2,7 +2,7 @@
 
 ## Visão Geral
 
-Implementação do estado de aquisição das miniaturas, com filtro dedicado, indicador visual (grayscale), ações rápidas de favorito e adquirido na listagem e no detalhe, além da exposição da data de aquisição nos formulários. O header da página de detalhe deixou de usar o nome da miniatura como título.
+Implementação do estado de aquisição das miniaturas, com filtro dedicado, indicador visual (grayscale), ações rápidas de favorito e adquirido na listagem e no detalhe, além da exposição da data de aquisição nos formulários. O header da página de detalhe deixou de usar o nome da miniatura como título. Os ajustes finais adicionam ordenação por favorito/adquirido e ícones nos controles e no detalhe.
 
 ## Mudanças Realizadas
 
@@ -72,6 +72,26 @@ Implementação do estado de aquisição das miniaturas, com filtro dedicado, in
 - `MiniatureDetailsPage` usa título fixo "Miniatura", adiciona botões de favorito/adquirido, linhas "Adquirida"/"Data de aquisição", grayscale na imagem e mantém a data oculta quando não adquirida
 - Ícones exportados: `HeartOutlineIcon`, `AcquiredIcon`, `NotAcquiredIcon`
 
+### 4. Ajustes de ordenação e ícones (WEC-49)
+
+**Arquivos:**
+- `src/domain/models/list.model.ts`
+- `src/domain/utils/list.ts`
+- `src/domain/utils/list.spec.ts`
+- `src/ui/components/sortSelect.tsx`
+- `src/ui/components/miniatureFilterPanel.tsx`
+- `src/ui/icons/index.tsx`
+- `src/ui/pages/ListMiniaturesByCollectionIdPage.tsx`
+- `src/ui/pages/MiniatureDetailsPage.tsx`
+
+**Mudanças:**
+- `MiniatureSortField` inclui `favorite` e `acquired`; `sortMiniatures` ordena booleanos (`false` antes de `true` em `asc`)
+- Opções de ordenação "Favorito" e "Adquirido" na lista de miniaturas
+- `SortSelect` usa `ListSortAscendingIcon`/`ListSortDescendingIcon` no trigger e no botão de direção
+- Filtros de favorito/adquirido exibem `Campo: ícone` no botão ativo e ícones sem cor nas opções
+- `XCircleIcon` exportado a partir de `CircleX`
+- Detalhe exibe check/X em "Adquirida" e coração cheio/vazio em "Favorita"
+
 ## Padrão Estabelecido
 
 - `acquired = false` implica `acquiredAt` ausente; a data só é considerada quando a miniatura está adquirida
@@ -85,17 +105,21 @@ Implementação do estado de aquisição das miniaturas, com filtro dedicado, in
 1. `91807f7` — feat(miniature): adiciona estado de aquisição (WEC-53)
 2. `ea220ab` — feat(miniature): adiciona adquirido e data aos formulários (WEC-54)
 3. `c000790` — feat(ui): adiciona ações de favorito e adquirido (WEC-55)
+4. `fd2745f` — feat(list): adiciona ordenação por favorito e adquirido (WEC-49)
+5. `2a53041` — feat(list): adiciona ícones de direção e filtros (WEC-49)
+6. `871768d` — feat(miniature): adiciona ícones de estado no detalhe (WEC-49)
+7. `f8e421a` — docs(ai): adiciona regras de criação de subtasks
 
 ## Validações
 
 - ✅ TypeScript (`npm run typecheck`)
 - ✅ ESLint (`npm run lint`)
 - ✅ Build (`npm run build`) — warning de chunk > 500 kB pré-existente
-- ✅ Testes (`npm test` — 17 suítes, 148 testes; 100% statements/lines/functions, 96.49% branches)
+- ✅ Testes (`npm test` — 17 suítes, 149 testes; 100% statements/lines/functions, 96.49% branches)
 
 ## Observações
 
-- Validação manual no navegador pendente: toggles no card e no detalhe, filtro "Adquirido", campo de data, grayscale e migração Dexie v1 → v2 com dados existentes.
+- Validação manual no navegador pendente: toggles no card e no detalhe, filtros de favorito/adquirido, ordenação pelos novos campos, campo de data, grayscale e migração Dexie v1 → v2 com dados existentes.
 - Nenhuma dependência foi adicionada; `npm install` não foi executado.
 - Fora de escopo: wish list dedicada (atendida pelo filtro "Não adquirido"), login e sincronização.
 - WEC-49/53/54/55 permanecem em `In Progress` até a abertura do PR para `dev`.
