@@ -128,3 +128,19 @@
 - `c000790` — feat(ui): adiciona ações de favorito e adquirido (WEC-55)
 
 **Data:** 06/12/2026
+
+## seed-desenvolvimento
+
+**Contexto:** `.ai/workdir/seed-desenvolvimento/context.md`
+
+**Resumo:** Seed exclusivo de desenvolvimento para o IndexedDB, com preenchimento automático ao iniciar o app e comandos de console para preencher, limpar, recriar e consultar dados.
+
+**Arquivos afetados:**
+- `src/app/dev/seed.ts`
+- `src/app/dev/seed.spec.ts`
+- `src/app/main.tsx`
+
+**Commits:**
+- `f7619f2` — feat(dev): adiciona seed de desenvolvimento (WEC-49)
+
+**Data:** 06/12/2026
