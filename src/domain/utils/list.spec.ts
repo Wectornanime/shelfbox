@@ -189,6 +189,34 @@ describe("sortMiniatures", () => {
     ]);
   });
 
+  it("should sort by favorite and acquired", () => {
+    const notFavorite = createMiniature({
+      id: "miniature-1",
+      favorite: false,
+      acquired: false,
+    });
+    const favorite = createMiniature({
+      id: "miniature-2",
+      favorite: true,
+      acquired: true,
+    });
+
+    expect(sortMiniatures([favorite, notFavorite], "favorite", "asc")).toEqual([
+      notFavorite,
+      favorite,
+    ]);
+    expect(sortMiniatures([notFavorite, favorite], "favorite", "desc")).toEqual(
+      [favorite, notFavorite],
+    );
+    expect(sortMiniatures([favorite, notFavorite], "acquired", "asc")).toEqual([
+      notFavorite,
+      favorite,
+    ]);
+    expect(sortMiniatures([notFavorite, favorite], "acquired", "desc")).toEqual(
+      [favorite, notFavorite],
+    );
+  });
+
   it("should reverse the direction while keeping a deterministic tie-break", () => {
     const first = createMiniature({
       id: "miniature-b",

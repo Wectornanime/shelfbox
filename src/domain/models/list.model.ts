@@ -4,7 +4,13 @@ export type SortDirection = "asc" | "desc";
 
 export type CollectionSortField = "createdAt" | "name";
 
-export type MiniatureSortField = "createdAt" | "name" | "brand" | "scale";
+export type MiniatureSortField =
+  | "createdAt"
+  | "name"
+  | "brand"
+  | "scale"
+  | "favorite"
+  | "acquired";
 
 export interface MiniatureFilters {
   brands?: string[];

@@ -25,6 +25,8 @@ const SORT_OPTIONS: Array<{ value: MiniatureSortField; label: string }> = [
   { value: "name", label: "Nome" },
   { value: "brand", label: "Marca" },
   { value: "scale", label: "Escala" },
+  { value: "favorite", label: "Favorito" },
+  { value: "acquired", label: "Adquirido" },
 ];
 
 export default function ListMiniaturesByCollectionIdPage() {

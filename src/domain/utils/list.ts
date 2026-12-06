@@ -90,6 +90,10 @@ export function sortMiniatures(
         return compareText(a.brand, b.brand);
       case "scale":
         return compareScale(a.scale, b.scale);
+      case "favorite":
+        return Number(a.favorite) - Number(b.favorite);
+      case "acquired":
+        return Number(a.acquired) - Number(b.acquired);
       default:
         return a.createdAt.getTime() - b.createdAt.getTime();
     }
