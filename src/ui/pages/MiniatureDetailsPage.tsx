@@ -9,9 +9,12 @@ import Fab from "@/ui/components/fab";
 import {
   AcquiredIcon,
   BackIcon,
+  CheckCircleIcon,
   EditIcon,
   HeartFilledIcon,
+  HeartOutlineIcon,
   NotAcquiredIcon,
+  XCircleIcon,
 } from "@/ui/icons";
 import useMiniature from "@/ui/hooks/miniatures/useMiniature";
 import useUpdateMiniature from "@/ui/hooks/miniatures/useUpdateMiniature";
@@ -151,7 +154,12 @@ export default function MiniatureDetailsPage() {
                   </div>
                   <div className="flex items-center justify-between gap-4 py-3">
                     <dt className="text-sm text-muted">Adquirida</dt>
-                    <dd className="font-medium">
+                    <dd className="flex items-center gap-2 font-medium">
+                      {miniature.acquired ? (
+                        <CheckCircleIcon size={16} />
+                      ) : (
+                        <XCircleIcon size={16} />
+                      )}
                       {miniature.acquired ? "Sim" : "Não"}
                     </dd>
                   </div>
@@ -166,8 +174,10 @@ export default function MiniatureDetailsPage() {
                   <div className="flex items-center justify-between gap-4 pt-3">
                     <dt className="text-sm text-muted">Favorita</dt>
                     <dd className="flex items-center gap-2 font-medium">
-                      {miniature.favorite && (
+                      {miniature.favorite ? (
                         <HeartFilledIcon className="text-danger" size={16} />
+                      ) : (
+                        <HeartOutlineIcon size={16} />
                       )}
                       {miniature.favorite ? "Sim" : "Não"}
                     </dd>
