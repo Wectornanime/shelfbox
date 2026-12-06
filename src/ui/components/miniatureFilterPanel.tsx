@@ -89,6 +89,7 @@ export default function MiniatureFilterPanel({
   const selectedScale = filters.scales?.[0];
   const selectedQuantity = filters.quantities?.[0];
   const selectedFavorite = filters.favorite?.[0];
+  const selectedAcquired = filters.acquired?.[0];
 
   const filterItems = [
     {
@@ -128,6 +129,21 @@ export default function MiniatureFilterPanel({
           selected={selectedQuantity}
           onSelect={(value) =>
             update({ quantities: value === undefined ? [] : [value] })
+          }
+        />
+      ),
+    },
+    {
+      key: "acquired",
+      active: selectedAcquired !== undefined,
+      node: (
+        <FilterDropdown
+          formatOption={(value: boolean) => (value ? "Sim" : "Não")}
+          label="Adquirido"
+          options={loading ? [] : options.acquired}
+          selected={selectedAcquired}
+          onSelect={(value) =>
+            update({ acquired: value === undefined ? [] : [value] })
           }
         />
       ),

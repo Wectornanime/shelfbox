@@ -9,6 +9,7 @@ function createEmptyOptions(): MiniatureFilterOptions {
     scales: [],
     quantities: [],
     favorites: [],
+    acquired: [],
   };
 }
 
