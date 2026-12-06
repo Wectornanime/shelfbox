@@ -15,6 +15,8 @@ export default function useMiniatures() {
     scale: string;
     quantity?: number;
     favorite?: boolean;
+    acquired?: boolean;
+    acquiredAt?: Date;
     image?: File;
   }) {
     try {
@@ -40,6 +42,8 @@ export default function useMiniatures() {
         scale: data.scale,
         quantity: data.quantity,
         favorite: data.favorite,
+        acquired: data.acquired,
+        acquiredAt: data.acquiredAt,
         images: image ? [image] : [],
       });
     } catch (error) {

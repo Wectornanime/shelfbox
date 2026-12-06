@@ -14,6 +14,7 @@ import PageHeader from "@/ui/components/pageHeader";
 import Fab from "@/ui/components/fab";
 import { BackIcon, CheckCircleIcon } from "@/ui/icons";
 import useMiniatures from "@/ui/hooks/miniatures/useMiniatures";
+import { parseDateInputValue } from "@/ui/utils/dateInput";
 
 export default function CreateMiniaturePage() {
   const navigate = useNavigate();
@@ -27,6 +28,8 @@ export default function CreateMiniaturePage() {
   const [scale, setScale] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [favorite, setFavorite] = useState(false);
+  const [acquired, setAcquired] = useState(true);
+  const [acquiredAt, setAcquiredAt] = useState("");
   const [image, setImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
@@ -77,6 +80,8 @@ export default function CreateMiniaturePage() {
         scale,
         quantity: Number.isFinite(quantity) ? quantity : 1,
         favorite,
+        acquired,
+        acquiredAt: parseDateInputValue(acquiredAt),
         image: image ? image : undefined,
       });
 
@@ -168,6 +173,35 @@ export default function CreateMiniaturePage() {
                   <NumberField.IncrementButton />
                 </NumberField.Group>
               </NumberField>
+
+              <Switch
+                isSelected={acquired}
+                name="acquired"
+                onChange={(value) => {
+                  setAcquired(value);
+
+                  if (!value) setAcquiredAt("");
+                }}
+              >
+                <Switch.Content>
+                  <Switch.Control>
+                    <Switch.Thumb />
+                  </Switch.Control>
+                  Adquirido
+                </Switch.Content>
+              </Switch>
+
+              <TextField
+                className="w-full"
+                isDisabled={!acquired}
+                name="acquiredAt"
+                type="date"
+                value={acquiredAt}
+                onChange={setAcquiredAt}
+              >
+                <Label>Data de aquisição</Label>
+                <Input />
+              </TextField>
 
               <Switch
                 isSelected={favorite}
