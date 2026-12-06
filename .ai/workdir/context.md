@@ -84,3 +84,47 @@
 - `c64ad5d` — feat(list): add ordering and miniature filters
 
 **Data:** 04/12/2026
+
+## melhoria-de-sistema
+
+**Contexto:** `.ai/workdir/melhoria-de-sistema/context.md`
+
+**Resumo:** Estado de aquisição das miniaturas, filtro dedicado, grayscale, ações rápidas de favorito/adquirido e data de aquisição nos formulários e no detalhe.
+
+**Arquivos afetados:**
+- `src/domain/entities/Miniature.ts`
+- `src/domain/models/miniature.model.ts`
+- `src/domain/models/list.model.ts`
+- `src/domain/use-cases/miniature/CreateMiniature.case.ts`
+- `src/domain/use-cases/miniature/UpdateMiniature.case.ts`
+- `src/domain/use-cases/miniature/CreateMiniature.case.spec.ts`
+- `src/domain/use-cases/miniature/UpdateMiniature.case.spec.ts`
+- `src/domain/use-cases/miniature/DeleteMiniature.case.spec.ts`
+- `src/domain/use-cases/miniature/GetMiniatureById.case.spec.ts`
+- `src/domain/use-cases/miniature/GetMiniatureFilterOptions.case.spec.ts`
+- `src/domain/use-cases/miniature/ListMiniature.case.spec.ts`
+- `src/domain/use-cases/miniature/ListMiniaturesByCollection.case.spec.ts`
+- `src/domain/utils/list.ts`
+- `src/domain/utils/list.spec.ts`
+- `src/infrastructure/database/dexie/schema.ts`
+- `src/infrastructure/database/dexie/ShelfBoxDatabase.ts`
+- `src/infrastructure/repositories/dexie/DexieMiniature.repository.spec.ts`
+- `src/ui/components/miniatureCard.tsx`
+- `src/ui/components/miniatureFilterPanel.tsx`
+- `src/ui/hooks/miniatures/useMiniature.ts`
+- `src/ui/hooks/miniatures/useMiniatureFilterOptions.ts`
+- `src/ui/hooks/miniatures/useMiniatures.ts`
+- `src/ui/hooks/miniatures/useMiniaturesByCollection.ts`
+- `src/ui/icons/index.tsx`
+- `src/ui/pages/CreateMiniaturePage.tsx`
+- `src/ui/pages/ListMiniaturesByCollectionIdPage.tsx`
+- `src/ui/pages/MiniatureDetailsPage.tsx`
+- `src/ui/pages/MiniatureEditPage.tsx`
+- `src/ui/utils/dateInput.ts`
+
+**Commits:**
+- `91807f7` — feat(miniature): adiciona estado de aquisição (WEC-53)
+- `ea220ab` — feat(miniature): adiciona adquirido e data aos formulários (WEC-54)
+- `c000790` — feat(ui): adiciona ações de favorito e adquirido (WEC-55)
+
+**Data:** 06/12/2026
