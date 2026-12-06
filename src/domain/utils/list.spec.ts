@@ -33,6 +33,7 @@ function createMiniature(overrides: Partial<Miniature> = {}): Miniature {
     images: [],
     quantity: 1,
     favorite: false,
+    acquired: true,
     createdAt: new Date("2026-01-01T00:00:00.000Z"),
     updatedAt: new Date("2026-01-01T00:00:00.000Z"),
     ...overrides,
@@ -238,6 +239,7 @@ describe("matchesMiniatureFilters", () => {
         scales: ["1:64"],
         quantities: [2],
         favorite: [true],
+        acquired: [true],
       }),
     ).toBe(true);
 
@@ -255,6 +257,13 @@ describe("matchesMiniatureFilters", () => {
     );
     expect(matchesMiniatureFilters(miniature, { scales: ["1/64"] })).toBe(true);
   });
+
+  it("should match the acquired filter", () => {
+    expect(matchesMiniatureFilters(miniature, { acquired: [true] })).toBe(true);
+    expect(matchesMiniatureFilters(miniature, { acquired: [false] })).toBe(
+      false,
+    );
+  });
 });
 
 describe("hasActiveMiniatureFilters", () => {
@@ -262,6 +271,7 @@ describe("hasActiveMiniatureFilters", () => {
     expect(hasActiveMiniatureFilters()).toBe(false);
     expect(hasActiveMiniatureFilters({ brands: [] })).toBe(false);
     expect(hasActiveMiniatureFilters({ favorite: [false] })).toBe(true);
+    expect(hasActiveMiniatureFilters({ acquired: [false] })).toBe(true);
   });
 });
 
@@ -274,8 +284,9 @@ describe("countActiveMiniatureFilters", () => {
         scales: ["1:64"],
         quantities: [1],
         favorite: [true, false],
+        acquired: [true],
       }),
-    ).toBe(6);
+    ).toBe(7);
   });
 });
 
@@ -288,6 +299,7 @@ describe("buildMiniatureFilterOptions", () => {
         scale: "1:64",
         quantity: 3,
         favorite: false,
+        acquired: false,
       }),
       createMiniature({
         id: "miniature-2",
@@ -295,6 +307,7 @@ describe("buildMiniatureFilterOptions", () => {
         scale: "1:18",
         quantity: 1,
         favorite: true,
+        acquired: true,
       }),
       createMiniature({
         id: "miniature-3",
@@ -302,6 +315,7 @@ describe("buildMiniatureFilterOptions", () => {
         scale: "1:6",
         quantity: 2,
         favorite: true,
+        acquired: false,
       }),
     ];
 
@@ -310,6 +324,7 @@ describe("buildMiniatureFilterOptions", () => {
       scales: ["1:6", "1:18", "1:64"],
       quantities: [1, 2, 3],
       favorites: [true, false],
+      acquired: [true, false],
     });
   });
 
@@ -319,6 +334,7 @@ describe("buildMiniatureFilterOptions", () => {
       scales: [],
       quantities: [],
       favorites: [],
+      acquired: [],
     });
   });
 });

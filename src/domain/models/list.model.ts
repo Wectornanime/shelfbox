@@ -11,6 +11,7 @@ export interface MiniatureFilters {
   scales?: string[];
   quantities?: number[];
   favorite?: boolean[];
+  acquired?: boolean[];
 }
 
 export interface CollectionListParams extends SearchParams {
@@ -29,4 +30,5 @@ export interface MiniatureFilterOptions {
   scales: string[];
   quantities: number[];
   favorites: boolean[];
+  acquired: boolean[];
 }

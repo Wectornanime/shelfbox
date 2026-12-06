@@ -10,6 +10,7 @@ export interface CreateMiniature {
   images?: Image[];
   quantity?: number;
   favorite?: boolean;
+  acquired?: boolean;
   acquiredAt?: Date;
 }
 

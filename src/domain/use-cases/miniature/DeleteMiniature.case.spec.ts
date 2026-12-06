@@ -56,6 +56,7 @@ describe("DeleteMiniatureCase", () => {
       brand: "Hot Wheels",
       scale: "1:64",
       favorite: false,
+      acquired: true,
       images: [],
       quantity: 1,
       createdAt: expect.any(Date),

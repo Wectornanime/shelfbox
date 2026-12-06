@@ -43,6 +43,7 @@ describe("UpdateMiniatureCase", () => {
       brand: "Hot Wheels",
       scale: "1:64",
       favorite: false,
+      acquired: true,
       images: [],
       quantity: 1,
       createdAt: expect.any(Date),
@@ -264,5 +265,51 @@ describe("UpdateMiniatureCase", () => {
     expect(miniatureRepository.findById).toHaveBeenCalledWith("valid-id");
     expect(collectionRepository.findById).toHaveBeenCalledWith("valid-value");
     expect(miniatureRepository.update).toHaveBeenCalledWith(sut);
+  });
+
+  it("should clear the acquisition date when the miniature is not acquired", async () => {
+    miniatureRepository.findById.mockResolvedValue({
+      ...validMiniature,
+      acquiredAt: new Date("2026-01-01T00:00:00.000Z"),
+    });
+
+    const sut = await useCase.execute({
+      id: "valid-id",
+      data: { acquired: false },
+    });
+
+    expect(sut.acquired).toBe(false);
+    expect(sut.acquiredAt).toBeUndefined();
+    expect(miniatureRepository.update).toHaveBeenCalledWith(sut);
+  });
+
+  it("should update the acquisition date when the miniature is acquired", async () => {
+    const acquiredAt = new Date("2026-02-01T00:00:00.000Z");
+
+    miniatureRepository.findById.mockResolvedValue({
+      ...validMiniature,
+      acquiredAt: new Date("2026-01-01T00:00:00.000Z"),
+    });
+
+    const sut = await useCase.execute({
+      id: "valid-id",
+      data: { acquiredAt },
+    });
+
+    expect(sut.acquired).toBe(true);
+    expect(sut.acquiredAt).toEqual(acquiredAt);
+  });
+
+  it("should reject an invalid acquisition date", async () => {
+    miniatureRepository.findById.mockResolvedValue(validMiniature);
+
+    await expect(
+      useCase.execute({
+        id: "valid-id",
+        data: { acquiredAt: new Date("invalid") },
+      }),
+    ).rejects.toThrow("The miniature acquisition date is invalid.");
+
+    expect(miniatureRepository.update).not.toHaveBeenCalled();
   });
 });

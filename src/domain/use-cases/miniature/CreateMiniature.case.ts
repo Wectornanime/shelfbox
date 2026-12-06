@@ -28,6 +28,15 @@ export default class CreateMiniatureCase {
       }
     }
 
+    if (data.acquiredAt !== undefined) {
+      if (
+        !(data.acquiredAt instanceof Date) ||
+        Number.isNaN(data.acquiredAt.getTime())
+      ) {
+        throw new Error("The miniature acquisition date is invalid.");
+      }
+    }
+
     if (!data.collectionId.trim())
       throw new Error("The miniature collection is required.");
 
@@ -38,10 +47,17 @@ export default class CreateMiniatureCase {
     if (!collection) throw new Error("Collection not found.");
 
     // create entity
+    const acquired = data.acquired ?? true;
     const miniature: Miniature = {
       id: crypto.randomUUID(),
-      ...data,
+      collectionId: data.collectionId,
+      name: data.name,
+      description: data.description,
+      brand: data.brand,
+      scale: data.scale,
       favorite: data.favorite ?? false,
+      acquired,
+      acquiredAt: acquired ? data.acquiredAt : undefined,
       images: data.images ?? [],
       quantity: data.quantity ?? 1,
       createdAt: new Date(),

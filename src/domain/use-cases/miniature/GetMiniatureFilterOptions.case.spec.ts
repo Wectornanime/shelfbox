@@ -48,6 +48,7 @@ describe("GetMiniatureFilterOptionsCase", () => {
       scales: ["1:18", "1:64"],
       quantities: [1, 2],
       favorites: [true, false],
+      acquired: [true, false],
     };
   });
 

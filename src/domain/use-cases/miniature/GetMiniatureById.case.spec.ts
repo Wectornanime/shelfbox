@@ -57,6 +57,7 @@ describe("GetMiniatureByIdCase", () => {
       brand: "Hot Wheels" as const,
       scale: "1:64",
       favorite: false,
+      acquired: true,
       images: [],
       quantity: 1,
       createdAt: new Date(),

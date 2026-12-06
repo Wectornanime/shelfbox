@@ -35,6 +35,15 @@ export default class UpdateMiniatureCase {
       }
     }
 
+    if (data.acquiredAt !== undefined) {
+      if (
+        !(data.acquiredAt instanceof Date) ||
+        Number.isNaN(data.acquiredAt.getTime())
+      ) {
+        throw new Error("The miniature acquisition date is invalid.");
+      }
+    }
+
     if (data.collectionId !== undefined) {
       if (!data.collectionId.trim()) {
         throw new Error("The miniature collectionId is required.");
@@ -48,9 +57,20 @@ export default class UpdateMiniatureCase {
     }
 
     // create entity
+    const acquired = data.acquired ?? miniature.acquired;
+    const hasAcquiredAt = Object.prototype.hasOwnProperty.call(
+      data,
+      "acquiredAt",
+    );
+    let acquiredAt = hasAcquiredAt ? data.acquiredAt : miniature.acquiredAt;
+
+    if (!acquired) acquiredAt = undefined;
+
     const updatedMiniature: Miniature = {
       ...miniature,
       ...data,
+      acquired,
+      acquiredAt,
       updatedAt: new Date(),
     };
 
