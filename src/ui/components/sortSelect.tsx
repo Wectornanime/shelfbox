@@ -1,7 +1,7 @@
 import { Button, Popover } from "@heroui/react";
 
 import { SortDirection } from "@/domain/models/list.model";
-import { OrderIcon } from "@/ui/icons";
+import { ListSortAscendingIcon, ListSortDescendingIcon } from "@/ui/icons";
 
 export interface SortOption<T extends string> {
   value: T;
@@ -27,6 +27,8 @@ export default function SortSelect<T extends string>({
 }: SortSelectProps<T>) {
   const nextDirection = direction === "asc" ? "desc" : "asc";
   const directionLabel = direction === "asc" ? "Crescente" : "Decrescente";
+  const DirectionIcon =
+    direction === "asc" ? ListSortAscendingIcon : ListSortDescendingIcon;
 
   return (
     <Popover>
@@ -36,7 +38,7 @@ export default function SortSelect<T extends string>({
         className="shrink-0 rounded-xl"
         variant="secondary"
       >
-        <OrderIcon />
+        <DirectionIcon />
       </Button>
 
       <Popover.Content className="w-72 max-w-[calc(100vw-2rem)]">
@@ -76,6 +78,7 @@ export default function SortSelect<T extends string>({
                 variant="secondary"
                 onPress={() => onDirectionChange(nextDirection)}
               >
+                <DirectionIcon size={16} />
                 {directionLabel}
               </Button>
             </div>
