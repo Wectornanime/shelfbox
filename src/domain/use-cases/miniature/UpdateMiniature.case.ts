@@ -2,11 +2,13 @@ import Miniature from "@/domain/entities/Miniature";
 import { UpdateMiniature } from "@/domain/models/miniature.model";
 import CollectionRepository from "@/domain/repositories/collection.repository";
 import MiniatureRepository from "@/domain/repositories/miniature.repository";
+import ImageService from "@/domain/services/image.service";
 
 export default class UpdateMiniatureCase {
   constructor(
     private readonly miniatureRepository: MiniatureRepository,
     private readonly collectionRepository: CollectionRepository,
+    private readonly imageService: ImageService,
   ) {}
 
   async execute({ id, data }: UpdateMiniature): Promise<Miniature> {
@@ -76,6 +78,19 @@ export default class UpdateMiniatureCase {
 
     // save
     await this.miniatureRepository.update(updatedMiniature);
+
+    if (data.images !== undefined) {
+      const nextPaths = new Set(data.images.map((image) => image.path));
+      const removedPaths = miniature.images
+        .map((image) => image.path)
+        .filter((path) => !nextPaths.has(path));
+
+      if (removedPaths.length > 0) {
+        await Promise.allSettled(
+          removedPaths.map((path) => this.imageService.delete(path)),
+        );
+      }
+    }
 
     // return
     return updatedMiniature;

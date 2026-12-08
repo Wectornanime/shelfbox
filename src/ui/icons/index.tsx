@@ -27,5 +27,6 @@ export {
   PencilIcon as EditIcon,
   PlusCircleIcon,
   SaveIcon,
+  Star as StarIcon,
   TrashIcon,
 } from "lucide-react";

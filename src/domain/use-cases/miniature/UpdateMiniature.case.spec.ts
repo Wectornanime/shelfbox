@@ -2,12 +2,14 @@ import { UpdateMiniatureCase } from "./";
 
 import MiniatureRepository from "@/domain/repositories/miniature.repository";
 import CollectionRepository from "@/domain/repositories/collection.repository";
+import ImageService from "@/domain/services/image.service";
 import Miniature from "@/domain/entities/Miniature";
 import Collection from "@/domain/entities/Collection";
 
 describe("UpdateMiniatureCase", () => {
   let miniatureRepository: jest.Mocked<MiniatureRepository>;
   let collectionRepository: jest.Mocked<CollectionRepository>;
+  let imageService: jest.Mocked<ImageService>;
   let useCase: UpdateMiniatureCase;
   let validMiniature: Miniature;
   let validCollection: Collection;
@@ -31,9 +33,16 @@ describe("UpdateMiniatureCase", () => {
       delete: jest.fn(),
     };
 
+    imageService = {
+      save: jest.fn(),
+      get: jest.fn(),
+      delete: jest.fn(),
+    };
+
     useCase = new UpdateMiniatureCase(
       miniatureRepository,
       collectionRepository,
+      imageService,
     );
 
     validMiniature = {
@@ -311,5 +320,73 @@ describe("UpdateMiniatureCase", () => {
     ).rejects.toThrow("The miniature acquisition date is invalid.");
 
     expect(miniatureRepository.update).not.toHaveBeenCalled();
+  });
+
+  it("should delete only the image blobs removed from the album", async () => {
+    const removedImage = { id: "image-1", path: "images/removed.png" };
+    const keptImage = { id: "image-2", path: "images/kept.png" };
+
+    miniatureRepository.findById.mockResolvedValue({
+      ...validMiniature,
+      images: [removedImage, keptImage],
+    });
+
+    await useCase.execute({
+      id: "valid-id",
+      data: { images: [keptImage] },
+    });
+
+    expect(miniatureRepository.update).toHaveBeenCalled();
+    expect(imageService.delete).toHaveBeenCalledTimes(1);
+    expect(imageService.delete).toHaveBeenCalledWith("images/removed.png");
+  });
+
+  it("should not delete image blobs when images are not provided", async () => {
+    miniatureRepository.findById.mockResolvedValue({
+      ...validMiniature,
+      images: [{ id: "image-1", path: "images/kept.png" }],
+    });
+
+    await useCase.execute({
+      id: "valid-id",
+      data: { favorite: true },
+    });
+
+    expect(miniatureRepository.update).toHaveBeenCalled();
+    expect(imageService.delete).not.toHaveBeenCalled();
+  });
+
+  it("should not delete image blobs when the album keeps the same images", async () => {
+    const image = { id: "image-1", path: "images/kept.png" };
+
+    miniatureRepository.findById.mockResolvedValue({
+      ...validMiniature,
+      images: [image],
+    });
+
+    await useCase.execute({
+      id: "valid-id",
+      data: { images: [image] },
+    });
+
+    expect(miniatureRepository.update).toHaveBeenCalled();
+    expect(imageService.delete).not.toHaveBeenCalled();
+  });
+
+  it("should keep the update successful when a blob cleanup fails", async () => {
+    miniatureRepository.findById.mockResolvedValue({
+      ...validMiniature,
+      images: [{ id: "image-1", path: "images/removed.png" }],
+    });
+    imageService.delete.mockRejectedValue(new Error("storage failure"));
+
+    await expect(
+      useCase.execute({
+        id: "valid-id",
+        data: { images: [] },
+      }),
+    ).resolves.toBeDefined();
+
+    expect(miniatureRepository.update).toHaveBeenCalled();
   });
 });

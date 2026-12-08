@@ -7,6 +7,7 @@ import {
   ListMiniaturesByCollectionCase,
   UpdateMiniatureCase,
 } from "@/domain/use-cases/miniature";
+import { imageService } from "@/app/composition/imageService";
 import {
   DexieCollectionRepository,
   DexieMiniatureRepository,
@@ -29,9 +30,13 @@ export const listMiniatureCase = new ListMiniatureCase(miniatureRepository);
 export const updateMiniatureCase = new UpdateMiniatureCase(
   miniatureRepository,
   collectionRepository,
+  imageService,
 );
 
-export const deleteMiniatureCase = new DeleteMiniatureCase(miniatureRepository);
+export const deleteMiniatureCase = new DeleteMiniatureCase(
+  miniatureRepository,
+  imageService,
+);
 
 export const listMiniaturesByCollectionCase =
   new ListMiniaturesByCollectionCase(miniatureRepository, collectionRepository);
