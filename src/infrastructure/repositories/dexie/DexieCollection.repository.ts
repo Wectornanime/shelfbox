@@ -1,3 +1,5 @@
+import { loadTagNamesById, resolveTagNames } from "./tagNames";
+
 import Collection from "@/domain/entities/Collection";
 import { CollectionListParams } from "@/domain/models/list.model";
 import CollectionRepository from "@/domain/repositories/collection.repository";
@@ -14,10 +16,15 @@ export default class DexieCollectionRepository implements CollectionRepository {
     let query = dexieDatabase.collections.toCollection();
 
     const term = params?.term?.trim();
+    const tagNamesById = term ? await loadTagNamesById() : undefined;
 
-    if (term) {
+    if (term && tagNamesById) {
       query = query.filter((collection) =>
-        matchesSearch(term, [collection.name, collection.description]),
+        matchesSearch(term, [
+          collection.name,
+          collection.description,
+          ...resolveTagNames(collection.tagIds, tagNamesById),
+        ]),
       );
     }
 

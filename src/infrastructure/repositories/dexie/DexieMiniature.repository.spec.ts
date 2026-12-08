@@ -1,6 +1,7 @@
 import { DexieMiniatureRepository } from "./";
 
 import Miniature from "@/domain/entities/Miniature";
+import Tag from "@/domain/entities/Tag";
 import { dexieDatabase } from "@/infrastructure/database";
 
 function createMiniature(overrides: Partial<Miniature> = {}): Miniature {
@@ -21,6 +22,17 @@ function createMiniature(overrides: Partial<Miniature> = {}): Miniature {
   };
 }
 
+function createTag(overrides: Partial<Tag> = {}): Tag {
+  return {
+    id: "tag-1",
+    name: "JDM",
+    normalizedName: "jdm",
+    createdAt: new Date("2026-01-01T00:00:00.000Z"),
+    updatedAt: new Date("2026-01-01T00:00:00.000Z"),
+    ...overrides,
+  };
+}
+
 describe("DexieMiniatureRepository", () => {
   let repository: DexieMiniatureRepository;
 
@@ -28,6 +40,7 @@ describe("DexieMiniatureRepository", () => {
     repository = new DexieMiniatureRepository();
 
     await dexieDatabase.miniatures.clear();
+    await dexieDatabase.tags.clear();
   });
 
   it("should create a miniature", async () => {
@@ -180,6 +193,38 @@ describe("DexieMiniatureRepository", () => {
     });
 
     expect(result).toEqual([maisto]);
+  });
+
+  it("should filter miniatures by tag name ignoring case and accents", async () => {
+    const jdmTag = createTag();
+    const classicTag = createTag({
+      id: "tag-2",
+      name: "Clássicos",
+      normalizedName: "classicos",
+    });
+
+    await dexieDatabase.tags.bulkAdd([jdmTag, classicTag]);
+
+    const skyline = createMiniature({
+      id: "miniature-1",
+      name: "Nissan Skyline GT-R",
+      brand: "Hot Wheels",
+      tagIds: [jdmTag.id],
+    });
+    const supra = createMiniature({
+      id: "miniature-2",
+      name: "Toyota Supra MK4",
+      brand: "Maisto",
+      tagIds: [classicTag.id],
+    });
+
+    await dexieDatabase.miniatures.bulkAdd([skyline, supra]);
+
+    const result = await repository.findByCollectionId("collection-1", {
+      term: "CLASSICOS",
+    });
+
+    expect(result).toEqual([supra]);
   });
 
   it("should not filter miniatures by description or scale", async () => {
