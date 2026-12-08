@@ -1,9 +1,11 @@
 import CreateCollectionCase from "./CreateCollection.case";
 
+import { TagResolver } from "@/domain/models/tag.model";
 import CollectionRepository from "@/domain/repositories/collection.repository";
 
 describe("CreateCollectionCase", () => {
   let collectionRepository: jest.Mocked<CollectionRepository>;
+  let resolveTagsCase: jest.Mocked<TagResolver>;
   let useCase: CreateCollectionCase;
 
   beforeEach(() => {
@@ -15,7 +17,11 @@ describe("CreateCollectionCase", () => {
       delete: jest.fn(),
     };
 
-    useCase = new CreateCollectionCase(collectionRepository);
+    resolveTagsCase = {
+      execute: jest.fn(),
+    };
+
+    useCase = new CreateCollectionCase(collectionRepository, resolveTagsCase);
   });
 
   it("should reject a collection without a name", async () => {
@@ -26,6 +32,7 @@ describe("CreateCollectionCase", () => {
     await expect(sut).rejects.toThrow("The collection name is required.");
 
     expect(collectionRepository.create).not.toHaveBeenCalled();
+    expect(resolveTagsCase.execute).not.toHaveBeenCalled();
   });
 
   it("should reject a collection when the name is an empty string", async () => {
@@ -82,7 +89,7 @@ describe("CreateCollectionCase", () => {
     expect(collectionRepository.create).not.toHaveBeenCalled();
   });
 
-  it("should create a collection", async () => {
+  it("should create a collection without tags", async () => {
     const result = await useCase.execute({
       name: "Collection 1",
     });
@@ -92,10 +99,29 @@ describe("CreateCollectionCase", () => {
       name: "Collection 1",
       icon: undefined,
       description: undefined,
+      tagIds: [],
       createdAt: expect.any(Date),
       updatedAt: expect.any(Date),
     });
 
+    expect(resolveTagsCase.execute).not.toHaveBeenCalled();
+    expect(collectionRepository.create).toHaveBeenCalledWith(result);
+  });
+
+  it("should resolve and persist the provided tags", async () => {
+    resolveTagsCase.execute.mockResolvedValue(["tag-1", "tag-2"]);
+
+    const result = await useCase.execute({
+      name: "Collection 1",
+      tags: ["Hot Wheels", "1:64"],
+    });
+
+    expect(resolveTagsCase.execute).toHaveBeenCalledWith([
+      "Hot Wheels",
+      "1:64",
+    ]);
+    expect(result.tagIds).toEqual(["tag-1", "tag-2"]);
+    expect(result).not.toHaveProperty("tags");
     expect(collectionRepository.create).toHaveBeenCalledWith(result);
   });
 });

@@ -32,12 +32,14 @@ describe("ListCollectionCase", () => {
       {
         id: "collection-1",
         name: "collection-1",
+        tagIds: [],
         createdAt: new Date(),
         updatedAt: new Date(),
       },
       {
         id: "collection-2",
         name: "collection-2",
+        tagIds: [],
         createdAt: new Date(),
         updatedAt: new Date(),
       },

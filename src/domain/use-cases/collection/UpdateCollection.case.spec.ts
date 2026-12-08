@@ -1,10 +1,12 @@
 import { UpdateCollectionCase } from "./";
 
-import CollectionRepository from "@/domain/repositories/collection.repository";
 import Collection from "@/domain/entities/Collection";
+import { TagResolver } from "@/domain/models/tag.model";
+import CollectionRepository from "@/domain/repositories/collection.repository";
 
 describe("UpdateCollectionCase", () => {
   let collectionRepository: jest.Mocked<CollectionRepository>;
+  let resolveTagsCase: jest.Mocked<TagResolver>;
   let useCase: UpdateCollectionCase;
   let validCollection: Collection;
 
@@ -17,11 +19,16 @@ describe("UpdateCollectionCase", () => {
       delete: jest.fn(),
     };
 
-    useCase = new UpdateCollectionCase(collectionRepository);
+    resolveTagsCase = {
+      execute: jest.fn(),
+    };
+
+    useCase = new UpdateCollectionCase(collectionRepository, resolveTagsCase);
 
     validCollection = {
       id: "collection-1",
       name: "Hot Wheels",
+      tagIds: [],
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -77,6 +84,7 @@ describe("UpdateCollectionCase", () => {
 
     expect(collectionRepository.findById).toHaveBeenCalledWith("valid-id");
     expect(collectionRepository.update).not.toHaveBeenCalled();
+    expect(resolveTagsCase.execute).not.toHaveBeenCalled();
   });
 
   it("should reject when the name is declared with only whitespace", async () => {
@@ -165,7 +173,57 @@ describe("UpdateCollectionCase", () => {
       updatedAt: expect.any(Date),
     });
 
+    expect(resolveTagsCase.execute).not.toHaveBeenCalled();
     expect(collectionRepository.findById).toHaveBeenCalledWith("valid-id");
     expect(collectionRepository.update).toHaveBeenCalledWith(sut);
+  });
+
+  it("should replace the tags when they are provided", async () => {
+    resolveTagsCase.execute.mockResolvedValue(["tag-1", "tag-2"]);
+    collectionRepository.findById.mockResolvedValue(validCollection);
+
+    const sut = await useCase.execute({
+      id: "valid-id",
+      data: { tags: ["Hot Wheels", "1:64"] },
+    });
+
+    expect(resolveTagsCase.execute).toHaveBeenCalledWith([
+      "Hot Wheels",
+      "1:64",
+    ]);
+    expect(sut.tagIds).toEqual(["tag-1", "tag-2"]);
+    expect(sut).not.toHaveProperty("tags");
+    expect(collectionRepository.update).toHaveBeenCalledWith(sut);
+  });
+
+  it("should preserve the current tags when tags are omitted", async () => {
+    collectionRepository.findById.mockResolvedValue({
+      ...validCollection,
+      tagIds: ["tag-existing"],
+    });
+
+    const sut = await useCase.execute({
+      id: "valid-id",
+      data: { name: "Updated" },
+    });
+
+    expect(sut.tagIds).toEqual(["tag-existing"]);
+    expect(resolveTagsCase.execute).not.toHaveBeenCalled();
+  });
+
+  it("should clear the tags when an empty list is provided", async () => {
+    resolveTagsCase.execute.mockResolvedValue([]);
+    collectionRepository.findById.mockResolvedValue({
+      ...validCollection,
+      tagIds: ["tag-existing"],
+    });
+
+    const sut = await useCase.execute({
+      id: "valid-id",
+      data: { tags: [] },
+    });
+
+    expect(resolveTagsCase.execute).toHaveBeenCalledWith([]);
+    expect(sut.tagIds).toEqual([]);
   });
 });

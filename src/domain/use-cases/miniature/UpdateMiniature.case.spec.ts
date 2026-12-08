@@ -62,6 +62,7 @@ describe("UpdateMiniatureCase", () => {
     validCollection = {
       id: "collection-1",
       name: "Hot Wheels",
+      tagIds: [],
       createdAt: new Date(),
       updatedAt: new Date(),
     };

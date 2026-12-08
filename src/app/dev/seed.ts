@@ -313,6 +313,7 @@ async function buildSeedData(): Promise<{
       name: seedCollection.name,
       description: seedCollection.description,
       icon: icon.path,
+      tagIds: [],
       createdAt: collectionDate,
       updatedAt: collectionDate,
     });

@@ -17,6 +17,7 @@ function createCollection(overrides: Partial<Collection> = {}): Collection {
   return {
     id: "collection-1",
     name: "Hot Wheels",
+    tagIds: [],
     createdAt: new Date("2026-01-01T00:00:00.000Z"),
     updatedAt: new Date("2026-01-01T00:00:00.000Z"),
     ...overrides,
