@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { createMiniatureCase } from "@/app/composition/miniature";
 import { imageService } from "@/app/composition/imageService";
+import Image from "@/domain/value-objects/Image";
 
 export default function useMiniatures() {
   const [loading, setLoading] = useState(false);
@@ -17,35 +18,43 @@ export default function useMiniatures() {
     favorite?: boolean;
     acquired?: boolean;
     acquiredAt?: Date;
-    image?: File;
+    images?: File[];
   }) {
     try {
       setLoading(true);
       setError(null);
 
-      let image;
+      const images: Image[] = [];
 
-      if (data.image) {
-        const path = await imageService.save(data.image);
+      try {
+        for (const file of data.images ?? []) {
+          const path = await imageService.save(file);
 
-        image = {
-          id: crypto.randomUUID(),
-          path,
-        };
+          images.push({
+            id: crypto.randomUUID(),
+            path,
+          });
+        }
+
+        return await createMiniatureCase.execute({
+          collectionId: data.collectionId,
+          name: data.name,
+          description: data.description,
+          brand: data.brand,
+          scale: data.scale,
+          quantity: data.quantity,
+          favorite: data.favorite,
+          acquired: data.acquired,
+          acquiredAt: data.acquiredAt,
+          images,
+        });
+      } catch (error) {
+        await Promise.allSettled(
+          images.map((image) => imageService.delete(image.path)),
+        );
+
+        throw error;
       }
-
-      return await createMiniatureCase.execute({
-        collectionId: data.collectionId,
-        name: data.name,
-        description: data.description,
-        brand: data.brand,
-        scale: data.scale,
-        quantity: data.quantity,
-        favorite: data.favorite,
-        acquired: data.acquired,
-        acquiredAt: data.acquiredAt,
-        images: image ? [image] : [],
-      });
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Failed to create miniature.";

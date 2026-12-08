@@ -1,5 +1,5 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Button, toast } from "@heroui/react";
 import clsx from "clsx";
 
@@ -29,6 +29,17 @@ export default function MiniatureDetailsPage() {
   }>();
   const { miniature, loading, error, setMiniature } = useMiniature(miniatureId);
   const { updateMiniature, loading: updating } = useUpdateMiniature();
+
+  const [selectedImageId, setSelectedImageId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSelectedImageId(miniature?.images[0]?.id ?? null);
+  }, [miniature?.id, miniature?.images]);
+
+  const coverImage = miniature?.images[0];
+  const selectedImage =
+    miniature?.images.find((image) => image.id === selectedImageId) ??
+    coverImage;
 
   async function toggleField(data: { favorite?: boolean; acquired?: boolean }) {
     if (!miniature) return;
@@ -81,13 +92,44 @@ export default function MiniatureDetailsPage() {
           <section className="grid items-start gap-6 md:grid-cols-2 md:gap-10">
             <div className="rounded-3xl bg-surface-secondary p-3 shadow-sm sm:p-5">
               <ShelfBoxImage
-                alt={miniature.images[0]?.alt || miniature.name}
+                alt={selectedImage?.alt || miniature.name}
                 className={clsx(
                   "aspect-square w-full rounded-2xl",
                   !miniature.acquired && "grayscale",
                 )}
-                path={miniature.images[0]?.path ?? ""}
+                path={selectedImage?.path ?? ""}
               />
+
+              {miniature.images.length > 0 ? (
+                <div className="mt-3 grid grid-cols-4 gap-2">
+                  {miniature.images.map((image, index) => (
+                    <button
+                      key={image.id}
+                      aria-label={`Ver imagem ${index + 1}`}
+                      className={clsx(
+                        "relative aspect-square overflow-hidden rounded-xl ring-2 transition",
+                        selectedImage?.id === image.id
+                          ? "ring-primary"
+                          : "ring-transparent hover:ring-primary/40",
+                      )}
+                      type="button"
+                      onClick={() => setSelectedImageId(image.id)}
+                    >
+                      <ShelfBoxImage
+                        alt={image.alt ?? miniature.name}
+                        className="h-full w-full rounded-xl"
+                        path={image.path}
+                      />
+
+                      {index === 0 ? (
+                        <span className="absolute left-1 top-1 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur">
+                          Capa
+                        </span>
+                      ) : null}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
             </div>
 
             <div className="min-w-0 space-y-6 md:py-4">

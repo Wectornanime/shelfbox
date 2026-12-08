@@ -1,9 +1,11 @@
 import DeleteMiniatureCase from "./DeleteMiniature.case";
 
 import MiniatureRepository from "@/domain/repositories/miniature.repository";
+import ImageService from "@/domain/services/image.service";
 
 describe("DeleteMiniatureCase", () => {
   let miniatureRepository: jest.Mocked<MiniatureRepository>;
+  let imageService: jest.Mocked<ImageService>;
   let useCase: DeleteMiniatureCase;
 
   beforeEach(() => {
@@ -17,7 +19,13 @@ describe("DeleteMiniatureCase", () => {
       findFilterOptions: jest.fn(),
     };
 
-    useCase = new DeleteMiniatureCase(miniatureRepository);
+    imageService = {
+      save: jest.fn(),
+      get: jest.fn(),
+      delete: jest.fn(),
+    };
+
+    useCase = new DeleteMiniatureCase(miniatureRepository, imageService);
   });
 
   it("should reject when the id is missing", async () => {
@@ -66,5 +74,54 @@ describe("DeleteMiniatureCase", () => {
     await useCase.execute(miniatureId);
 
     expect(miniatureRepository.delete).toHaveBeenCalledWith(miniatureId);
+    expect(imageService.delete).not.toHaveBeenCalled();
+  });
+
+  it("should delete every image blob of the album", async () => {
+    const miniatureId = "valid-id";
+
+    miniatureRepository.findById.mockResolvedValue({
+      id: miniatureId,
+      collectionId: "collection-1",
+      name: "Batmobile",
+      brand: "Hot Wheels",
+      scale: "1:64",
+      favorite: false,
+      acquired: true,
+      images: [
+        { id: "image-1", path: "images/1.png" },
+        { id: "image-2", path: "images/2.png" },
+      ],
+      quantity: 1,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    await useCase.execute(miniatureId);
+
+    expect(imageService.delete).toHaveBeenCalledTimes(2);
+    expect(imageService.delete).toHaveBeenCalledWith("images/1.png");
+    expect(imageService.delete).toHaveBeenCalledWith("images/2.png");
+  });
+
+  it("should keep the deletion successful when a blob cleanup fails", async () => {
+    miniatureRepository.findById.mockResolvedValue({
+      id: "valid-id",
+      collectionId: "collection-1",
+      name: "Batmobile",
+      brand: "Hot Wheels",
+      scale: "1:64",
+      favorite: false,
+      acquired: true,
+      images: [{ id: "image-1", path: "images/1.png" }],
+      quantity: 1,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+    imageService.delete.mockRejectedValue(new Error("storage failure"));
+
+    await expect(useCase.execute("valid-id")).resolves.toBeUndefined();
+
+    expect(miniatureRepository.delete).toHaveBeenCalledWith("valid-id");
   });
 });

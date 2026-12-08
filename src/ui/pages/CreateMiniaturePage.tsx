@@ -1,5 +1,4 @@
 import {
-  Card,
   Input,
   Label,
   NumberField,
@@ -8,11 +7,13 @@ import {
   toast,
 } from "@heroui/react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import PageHeader from "@/ui/components/pageHeader";
 import Fab from "@/ui/components/fab";
+import MiniatureAlbum from "@/ui/components/miniatureAlbum";
 import { BackIcon, CheckCircleIcon } from "@/ui/icons";
+import useAlbumDraft from "@/ui/hooks/miniatures/useAlbumDraft";
 import useMiniatures from "@/ui/hooks/miniatures/useMiniatures";
 import { parseDateInputValue } from "@/ui/utils/dateInput";
 
@@ -21,7 +22,7 @@ export default function CreateMiniaturePage() {
   const { collectionId } = useParams<{ collectionId: string }>();
   const { createMiniature, loading } = useMiniatures();
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const album = useAlbumDraft();
 
   const [name, setName] = useState("");
   const [brand, setBrand] = useState("");
@@ -30,34 +31,8 @@ export default function CreateMiniaturePage() {
   const [favorite, setFavorite] = useState(false);
   const [acquired, setAcquired] = useState(true);
   const [acquiredAt, setAcquiredAt] = useState("");
-  const [image, setImage] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   const [error, setError] = useState<string | null>(null);
-
-  function handleImageClick() {
-    fileInputRef.current?.click();
-  }
-
-  function handleImageChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-
-    if (!file) return;
-
-    setImage(file);
-
-    const previewUrl = URL.createObjectURL(file);
-
-    setImagePreview(previewUrl);
-  }
-
-  useEffect(() => {
-    return () => {
-      if (imagePreview) {
-        URL.revokeObjectURL(imagePreview);
-      }
-    };
-  }, [imagePreview]);
 
   useEffect(() => {
     if (!error) return;
@@ -82,7 +57,7 @@ export default function CreateMiniaturePage() {
         favorite,
         acquired,
         acquiredAt: parseDateInputValue(acquiredAt),
-        image: image ? image : undefined,
+        images: album.items.flatMap((item) => (item.file ? [item.file] : [])),
       });
 
       toast.success("Miniatura cadastrada com sucesso");
@@ -106,26 +81,15 @@ export default function CreateMiniaturePage() {
       />
 
       <main className="mx-auto w-full max-w-4xl pb-28 pt-4 sm:pt-8">
-        <input
-          ref={fileInputRef}
-          accept="image/*"
-          className="hidden"
-          type="file"
-          onChange={handleImageChange}
-        />
-
         <section className="grid items-start gap-6 md:grid-cols-2 md:gap-10">
           <div className="rounded-3xl bg-surface-secondary p-3 shadow-sm sm:p-5">
-            <Card
-              className="relative aspect-square w-full cursor-pointer overflow-hidden rounded-2xl"
-              onClick={handleImageClick}
-            >
-              <img
-                alt={image?.name ?? "Preview da miniatura"}
-                className="absolute inset-0 h-full w-full object-cover"
-                src={imagePreview ?? "/no-image-found-360x250.png"}
-              />
-            </Card>
+            <MiniatureAlbum
+              isDisabled={loading}
+              items={album.items}
+              onAdd={album.addFiles}
+              onRemove={album.removeItem}
+              onSetCover={album.setCover}
+            />
           </div>
 
           <div className="min-w-0 flex flex-col gap-4 md:py-4">

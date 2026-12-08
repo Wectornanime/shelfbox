@@ -25,15 +25,28 @@ export default function ShelfBoxImage({
   useEffect(() => {
     let objectUrl: string | null = null;
 
-    async function load() {
-      const url = await imageService.get(path);
+    setUrl(null);
+    setIsLoading(true);
 
-      if (url) {
-        objectUrl = url;
-        setUrl(url);
-      }
-
+    if (!path) {
       setIsLoading(false);
+
+      return;
+    }
+
+    async function load() {
+      try {
+        const url = await imageService.get(path);
+
+        if (url) {
+          objectUrl = url;
+          setUrl(url);
+        }
+      } catch {
+        setUrl(null);
+      } finally {
+        setIsLoading(false);
+      }
     }
 
     load();

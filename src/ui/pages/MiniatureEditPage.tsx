@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   Button,
-  Card,
   Input,
   Label,
   NumberField,
@@ -14,8 +13,10 @@ import {
 
 import PageHeader from "@/ui/components/pageHeader";
 import Fab from "@/ui/components/fab";
+import MiniatureAlbum from "@/ui/components/miniatureAlbum";
 import UserDialogConfirm from "@/ui/components/userDialogConfirm";
 import { BackIcon, SaveIcon, TrashIcon } from "@/ui/icons";
+import useAlbumDraft from "@/ui/hooks/miniatures/useAlbumDraft";
 import useMiniature from "@/ui/hooks/miniatures/useMiniature";
 import useDeleteMiniature from "@/ui/hooks/miniatures/useDeleteMiniature";
 import useUpdateMiniature from "@/ui/hooks/miniatures/useUpdateMiniature";
@@ -24,6 +25,7 @@ import {
   parseDateInputValue,
 } from "@/ui/utils/dateInput";
 import { imageService } from "@/app/composition/imageService";
+import Image from "@/domain/value-objects/Image";
 
 export default function MiniatureEditPage() {
   const navigate = useNavigate();
@@ -59,14 +61,14 @@ export default function MiniatureEditPage() {
   const [favorite, setFavorite] = useState(false);
   const [acquired, setAcquired] = useState(true);
   const [acquiredAt, setAcquiredAt] = useState("");
-  const [image, setImage] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [albumLoading, setAlbumLoading] = useState(true);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const album = useAlbumDraft();
 
   const [error, setError] = useState<Error | null>(null);
 
-  const loading = miniatureLoading || updateLoading || deleteLoading;
+  const loading =
+    miniatureLoading || updateLoading || deleteLoading || albumLoading;
 
   const errorMessage = error ?? miniatureError ?? updateError ?? deleteError;
 
@@ -78,22 +80,6 @@ export default function MiniatureEditPage() {
         typeof errorMessage === "string" ? errorMessage : errorMessage.message,
     });
   }, [errorMessage]);
-
-  function handleImageClick() {
-    fileInputRef.current?.click();
-  }
-
-  function handleImageChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-
-    if (!file) return;
-
-    setImage(file);
-
-    const previewUrl = URL.createObjectURL(file);
-
-    setImagePreview(previewUrl);
-  }
 
   useEffect(() => {
     if (!miniature) return;
@@ -107,31 +93,46 @@ export default function MiniatureEditPage() {
     setAcquired(miniature.acquired);
     setAcquiredAt(formatDateInputValue(miniature.acquiredAt));
 
-    let objectUrl: string | null = null;
+    let cancelled = false;
 
-    async function loadImage() {
-      const path = miniature!.images[0]?.path;
+    setAlbumLoading(true);
 
-      if (!path) {
-        setImagePreview(null);
+    async function loadAlbum() {
+      const nextItems = await Promise.all(
+        miniature!.images.map(async (image) => {
+          let previewUrl = "";
+
+          try {
+            previewUrl = (await imageService.get(image.path)) ?? "";
+          } catch {
+            previewUrl = "";
+          }
+
+          return {
+            id: image.id,
+            path: image.path,
+            alt: image.alt,
+            previewUrl,
+          };
+        }),
+      );
+
+      if (cancelled) {
+        nextItems.forEach((item) => {
+          if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+        });
 
         return;
       }
 
-      const url = await imageService.get(path);
-
-      if (url) {
-        objectUrl = url;
-        setImagePreview(url);
-      }
+      album.replace(nextItems);
+      setAlbumLoading(false);
     }
 
-    loadImage();
+    loadAlbum();
 
     return () => {
-      if (objectUrl) {
-        URL.revokeObjectURL(objectUrl);
-      }
+      cancelled = true;
     };
   }, [miniature]);
 
@@ -145,19 +146,39 @@ export default function MiniatureEditPage() {
       return;
     }
 
+    setError(null);
+
+    const finalImages: Image[] = [];
+    const newlySavedPaths: string[] = [];
+
     try {
-      setError(null);
+      for (const item of album.items) {
+        if (item.path) {
+          finalImages.push({ id: item.id, path: item.path, alt: item.alt });
+          continue;
+        }
 
-      let newImage;
+        if (item.file) {
+          const path = await imageService.save(item.file);
 
-      if (image) {
-        newImage = await imageService.save(image);
-
-        if (miniature.images[0]) {
-          await imageService.delete(miniature.images[0].path);
+          newlySavedPaths.push(path);
+          finalImages.push({ id: item.id, path });
         }
       }
+    } catch (error) {
+      await Promise.allSettled(
+        newlySavedPaths.map((path) => imageService.delete(path)),
+      );
+      setError(
+        error instanceof Error
+          ? error
+          : new Error("Failed to update miniature."),
+      );
 
+      return;
+    }
+
+    try {
       await updateMiniature({
         id: miniatureId,
         data: {
@@ -169,27 +190,24 @@ export default function MiniatureEditPage() {
           favorite,
           acquired,
           acquiredAt: parseDateInputValue(acquiredAt),
-          ...(newImage && {
-            images: [
-              {
-                id: crypto.randomUUID(),
-                path: newImage,
-              },
-            ],
-          }),
+          images: finalImages,
         },
       });
-
-      toast.success("Miniatura editada com sucesso.");
-      navigate(`/collections/${collectionId}/miniatures/${miniatureId}`);
     } catch (error) {
-      const normalizedError =
+      await Promise.allSettled(
+        newlySavedPaths.map((path) => imageService.delete(path)),
+      );
+      setError(
         error instanceof Error
           ? error
-          : new Error("Failed to update miniature.");
+          : new Error("Failed to update miniature."),
+      );
 
-      setError(normalizedError);
+      return;
     }
+
+    toast.success("Miniatura editada com sucesso.");
+    navigate(`/collections/${collectionId}/miniatures/${miniatureId}`);
   }
 
   async function handleDelete() {
@@ -266,25 +284,14 @@ export default function MiniatureEditPage() {
           </p>
         ) : miniature ? (
           <section className="grid items-start gap-6 md:grid-cols-2 md:gap-10">
-            <input
-              ref={fileInputRef}
-              accept="image/*"
-              className="hidden"
-              type="file"
-              onChange={handleImageChange}
-            />
-
             <div className="rounded-3xl bg-surface-secondary p-3 shadow-sm sm:p-5">
-              <Card
-                className="relative aspect-square w-full cursor-pointer overflow-hidden rounded-2xl"
-                onClick={handleImageClick}
-              >
-                <img
-                  alt={image?.name ?? "Preview da miniatura"}
-                  className="absolute inset-0 h-full w-full object-cover"
-                  src={imagePreview ?? "/no-image-found-360x250.png"}
-                />
-              </Card>
+              <MiniatureAlbum
+                isDisabled={loading}
+                items={album.items}
+                onAdd={album.addFiles}
+                onRemove={album.removeItem}
+                onSetCover={album.setCover}
+              />
             </div>
 
             <div className="min-w-0 flex flex-col gap-4 md:py-4">

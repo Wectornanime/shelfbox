@@ -144,3 +144,33 @@
 - `f7619f2` — feat(dev): adiciona seed de desenvolvimento (WEC-49)
 
 **Data:** 06/12/2026
+
+## sistema-de-album
+
+**Contexto:** `.ai/workdir/sistema-de-album/context.md`
+
+**Resumo:** Álbum de múltiplas imagens por miniatura (capa em `images[0]`), upload/remoção nos formulários, limpeza de blobs e visualização com thumbnails no detalhe.
+
+**Arquivos afetados:**
+- `src/domain/services/image.service.ts`
+- `src/domain/services/dexie/dexieImage.service.ts`
+- `src/domain/utils/image.ts`
+- `src/domain/utils/image.spec.ts`
+- `src/domain/use-cases/miniature/UpdateMiniature.case.ts`
+- `src/domain/use-cases/miniature/UpdateMiniature.case.spec.ts`
+- `src/domain/use-cases/miniature/DeleteMiniature.case.ts`
+- `src/domain/use-cases/miniature/DeleteMiniature.case.spec.ts`
+- `src/app/composition/miniature.ts`
+- `src/ui/hooks/miniatures/useMiniatures.ts`
+- `src/ui/hooks/miniatures/useAlbumDraft.ts`
+- `src/ui/components/miniatureAlbum.tsx`
+- `src/ui/components/shelfBoxImage.tsx`
+- `src/ui/icons/index.tsx`
+- `src/ui/pages/CreateMiniaturePage.tsx`
+- `src/ui/pages/MiniatureEditPage.tsx`
+- `src/ui/pages/MiniatureDetailsPage.tsx`
+
+**Commits:**
+- `09cbc01` — feat(miniature): adiciona álbum de imagens (WEC-48)
+
+**Data:** 07/12/2026
