@@ -1,5 +1,6 @@
 import Miniature from "@/domain/entities/Miniature";
 import { CreateMiniature } from "@/domain/models/miniature.model";
+import { TagResolver } from "@/domain/models/tag.model";
 import CollectionRepository from "@/domain/repositories/collection.repository";
 import MiniatureRepository from "@/domain/repositories/miniature.repository";
 
@@ -7,6 +8,7 @@ export default class CreateMiniatureCase {
   constructor(
     private readonly miniatureRepository: MiniatureRepository,
     private readonly collectionRepository: CollectionRepository,
+    private readonly resolveTagsCase: TagResolver,
   ) {}
 
   async execute(data: CreateMiniature): Promise<Miniature> {
@@ -46,6 +48,12 @@ export default class CreateMiniatureCase {
 
     if (!collection) throw new Error("Collection not found.");
 
+    // resolve tags
+    const tagIds =
+      data.tags !== undefined
+        ? await this.resolveTagsCase.execute(data.tags)
+        : [];
+
     // create entity
     const acquired = data.acquired ?? true;
     const miniature: Miniature = {
@@ -59,6 +67,7 @@ export default class CreateMiniatureCase {
       acquired,
       acquiredAt: acquired ? data.acquiredAt : undefined,
       images: data.images ?? [],
+      tagIds,
       quantity: data.quantity ?? 1,
       createdAt: new Date(),
       updatedAt: new Date(),

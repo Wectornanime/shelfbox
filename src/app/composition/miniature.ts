@@ -8,6 +8,7 @@ import {
   UpdateMiniatureCase,
 } from "@/domain/use-cases/miniature";
 import { imageService } from "@/app/composition/imageService";
+import { resolveTagsCase } from "@/app/composition/tag";
 import {
   DexieCollectionRepository,
   DexieMiniatureRepository,
@@ -19,6 +20,7 @@ const collectionRepository = new DexieCollectionRepository();
 export const createMiniatureCase = new CreateMiniatureCase(
   miniatureRepository,
   collectionRepository,
+  resolveTagsCase,
 );
 
 export const getMiniatureByIdCase = new GetMiniatureByIdCase(
@@ -31,6 +33,7 @@ export const updateMiniatureCase = new UpdateMiniatureCase(
   miniatureRepository,
   collectionRepository,
   imageService,
+  resolveTagsCase,
 );
 
 export const deleteMiniatureCase = new DeleteMiniatureCase(

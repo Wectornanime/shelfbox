@@ -32,6 +32,7 @@ function createMiniature(overrides: Partial<Miniature> = {}): Miniature {
     brand: "Hot Wheels",
     scale: "1:64",
     images: [],
+    tagIds: [],
     quantity: 1,
     favorite: false,
     acquired: true,

@@ -330,6 +330,7 @@ async function buildSeedData(): Promise<{
         brand: seedMiniature.brand,
         scale: seedMiniature.scale,
         images: [image],
+        tagIds: [],
         quantity: seedMiniature.quantity,
         favorite: seedMiniature.favorite,
         acquired: seedMiniature.acquired,

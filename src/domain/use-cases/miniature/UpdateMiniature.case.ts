@@ -1,5 +1,6 @@
 import Miniature from "@/domain/entities/Miniature";
 import { UpdateMiniature } from "@/domain/models/miniature.model";
+import { TagResolver } from "@/domain/models/tag.model";
 import CollectionRepository from "@/domain/repositories/collection.repository";
 import MiniatureRepository from "@/domain/repositories/miniature.repository";
 import ImageService from "@/domain/services/image.service";
@@ -9,6 +10,7 @@ export default class UpdateMiniatureCase {
     private readonly miniatureRepository: MiniatureRepository,
     private readonly collectionRepository: CollectionRepository,
     private readonly imageService: ImageService,
+    private readonly resolveTagsCase: TagResolver,
   ) {}
 
   async execute({ id, data }: UpdateMiniature): Promise<Miniature> {
@@ -58,6 +60,13 @@ export default class UpdateMiniatureCase {
       if (!collection) throw new Error("Collection not found.");
     }
 
+    // resolve tags
+    const { tags, ...miniatureData } = data;
+    const tagIds =
+      tags !== undefined
+        ? await this.resolveTagsCase.execute(tags)
+        : (miniature.tagIds ?? []);
+
     // create entity
     const acquired = data.acquired ?? miniature.acquired;
     const hasAcquiredAt = Object.prototype.hasOwnProperty.call(
@@ -70,7 +79,8 @@ export default class UpdateMiniatureCase {
 
     const updatedMiniature: Miniature = {
       ...miniature,
-      ...data,
+      ...miniatureData,
+      tagIds,
       acquired,
       acquiredAt,
       updatedAt: new Date(),

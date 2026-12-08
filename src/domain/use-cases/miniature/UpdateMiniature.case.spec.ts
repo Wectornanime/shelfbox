@@ -5,11 +5,13 @@ import CollectionRepository from "@/domain/repositories/collection.repository";
 import ImageService from "@/domain/services/image.service";
 import Miniature from "@/domain/entities/Miniature";
 import Collection from "@/domain/entities/Collection";
+import { TagResolver } from "@/domain/models/tag.model";
 
 describe("UpdateMiniatureCase", () => {
   let miniatureRepository: jest.Mocked<MiniatureRepository>;
   let collectionRepository: jest.Mocked<CollectionRepository>;
   let imageService: jest.Mocked<ImageService>;
+  let resolveTagsCase: jest.Mocked<TagResolver>;
   let useCase: UpdateMiniatureCase;
   let validMiniature: Miniature;
   let validCollection: Collection;
@@ -39,10 +41,15 @@ describe("UpdateMiniatureCase", () => {
       delete: jest.fn(),
     };
 
+    resolveTagsCase = {
+      execute: jest.fn(),
+    };
+
     useCase = new UpdateMiniatureCase(
       miniatureRepository,
       collectionRepository,
       imageService,
+      resolveTagsCase,
     );
 
     validMiniature = {
@@ -54,6 +61,7 @@ describe("UpdateMiniatureCase", () => {
       favorite: false,
       acquired: true,
       images: [],
+      tagIds: [],
       quantity: 1,
       createdAt: expect.any(Date),
       updatedAt: expect.any(Date),
@@ -275,6 +283,56 @@ describe("UpdateMiniatureCase", () => {
     expect(miniatureRepository.findById).toHaveBeenCalledWith("valid-id");
     expect(collectionRepository.findById).toHaveBeenCalledWith("valid-value");
     expect(miniatureRepository.update).toHaveBeenCalledWith(sut);
+    expect(resolveTagsCase.execute).not.toHaveBeenCalled();
+  });
+
+  it("should replace the tags when they are provided", async () => {
+    resolveTagsCase.execute.mockResolvedValue(["tag-1", "tag-2"]);
+    miniatureRepository.findById.mockResolvedValue(validMiniature);
+
+    const sut = await useCase.execute({
+      id: "valid-id",
+      data: { tags: ["Hot Wheels", "1:64"] },
+    });
+
+    expect(resolveTagsCase.execute).toHaveBeenCalledWith([
+      "Hot Wheels",
+      "1:64",
+    ]);
+    expect(sut.tagIds).toEqual(["tag-1", "tag-2"]);
+    expect(sut).not.toHaveProperty("tags");
+    expect(miniatureRepository.update).toHaveBeenCalledWith(sut);
+  });
+
+  it("should preserve the current tags when tags are omitted", async () => {
+    miniatureRepository.findById.mockResolvedValue({
+      ...validMiniature,
+      tagIds: ["tag-existing"],
+    });
+
+    const sut = await useCase.execute({
+      id: "valid-id",
+      data: { name: "Updated" },
+    });
+
+    expect(sut.tagIds).toEqual(["tag-existing"]);
+    expect(resolveTagsCase.execute).not.toHaveBeenCalled();
+  });
+
+  it("should clear the tags when an empty list is provided", async () => {
+    resolveTagsCase.execute.mockResolvedValue([]);
+    miniatureRepository.findById.mockResolvedValue({
+      ...validMiniature,
+      tagIds: ["tag-existing"],
+    });
+
+    const sut = await useCase.execute({
+      id: "valid-id",
+      data: { tags: [] },
+    });
+
+    expect(resolveTagsCase.execute).toHaveBeenCalledWith([]);
+    expect(sut.tagIds).toEqual([]);
   });
 
   it("should clear the acquisition date when the miniature is not acquired", async () => {

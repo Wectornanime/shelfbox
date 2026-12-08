@@ -59,6 +59,7 @@ describe("GetMiniatureByIdCase", () => {
       favorite: false,
       acquired: true,
       images: [],
+      tagIds: [],
       quantity: 1,
       createdAt: new Date(),
       updatedAt: new Date(),

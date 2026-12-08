@@ -2,10 +2,12 @@ import CreateMiniatureCase from "./CreateMiniature.case";
 
 import MiniatureRepository from "@/domain/repositories/miniature.repository";
 import CollectionRepository from "@/domain/repositories/collection.repository";
+import { TagResolver } from "@/domain/models/tag.model";
 
 describe("CreateMiniatureCase", () => {
   let miniatureRepository: jest.Mocked<MiniatureRepository>;
   let collectionRepository: jest.Mocked<CollectionRepository>;
+  let resolveTagsCase: jest.Mocked<TagResolver>;
   let useCase: CreateMiniatureCase;
 
   beforeEach(() => {
@@ -27,9 +29,14 @@ describe("CreateMiniatureCase", () => {
       delete: jest.fn(),
     };
 
+    resolveTagsCase = {
+      execute: jest.fn(),
+    };
+
     useCase = new CreateMiniatureCase(
       miniatureRepository,
       collectionRepository,
+      resolveTagsCase,
     );
   });
 
@@ -228,12 +235,41 @@ describe("CreateMiniatureCase", () => {
       favorite: false,
       acquired: true,
       images: [],
+      tagIds: [],
       quantity: 1,
       createdAt: expect.any(Date),
       updatedAt: expect.any(Date),
     });
 
     expect(collectionRepository.findById).toHaveBeenCalledWith("collection-1");
+    expect(miniatureRepository.create).toHaveBeenCalledWith(miniature);
+    expect(resolveTagsCase.execute).not.toHaveBeenCalled();
+  });
+
+  it("should resolve and persist the provided tags", async () => {
+    resolveTagsCase.execute.mockResolvedValue(["tag-1", "tag-2"]);
+    collectionRepository.findById.mockResolvedValue({
+      id: "collection-1",
+      name: "Hot Wheels",
+      tagIds: [],
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    const miniature = await useCase.execute({
+      collectionId: "collection-1",
+      name: "Batmobile",
+      brand: "Hot Wheels",
+      scale: "1:64",
+      tags: ["Hot Wheels", "1:64"],
+    });
+
+    expect(resolveTagsCase.execute).toHaveBeenCalledWith([
+      "Hot Wheels",
+      "1:64",
+    ]);
+    expect(miniature.tagIds).toEqual(["tag-1", "tag-2"]);
+    expect(miniature).not.toHaveProperty("tags");
     expect(miniatureRepository.create).toHaveBeenCalledWith(miniature);
   });
 
@@ -264,6 +300,7 @@ describe("CreateMiniatureCase", () => {
       favorite: true,
       acquired: true,
       images: [],
+      tagIds: [],
       quantity: 3,
       createdAt: expect.any(Date),
       updatedAt: expect.any(Date),

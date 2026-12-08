@@ -8,6 +8,7 @@ export interface CreateMiniature {
   brand: string;
   scale: string;
   images?: Image[];
+  tags?: string[];
   quantity?: number;
   favorite?: boolean;
   acquired?: boolean;
@@ -16,5 +17,9 @@ export interface CreateMiniature {
 
 export interface UpdateMiniature {
   id: string;
-  data: Partial<Omit<Miniature, "id" | "createdAt" | "updatedAt">>;
+  data: Partial<
+    Omit<Miniature, "id" | "createdAt" | "updatedAt" | "tagIds">
+  > & {
+    tags?: string[];
+  };
 }
