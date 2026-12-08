@@ -174,3 +174,76 @@
 - `09cbc01` — feat(miniature): adiciona álbum de imagens (WEC-48)
 
 **Data:** 07/12/2026
+
+## sistema-de-tags
+
+**Contexto:** `.ai/workdir/sistema-de-tags/context.md`
+
+**Resumo:** Tags 0..n para coleções e miniaturas, com normalização, reutilização/criação automática, entrada com sugestões e migração de banco v3.
+
+**Arquivos afetados:**
+- `src/domain/entities/Tag.ts`
+- `src/domain/entities/Collection.ts`
+- `src/domain/entities/Miniature.ts`
+- `src/domain/models/tag.model.ts`
+- `src/domain/models/collection.model.ts`
+- `src/domain/models/miniature.model.ts`
+- `src/domain/repositories/tag.repository.ts`
+- `src/domain/utils/tag.ts`
+- `src/domain/utils/tag.spec.ts`
+- `src/domain/utils/list.spec.ts`
+- `src/domain/use-cases/tag/ListTags.case.ts`
+- `src/domain/use-cases/tag/ListTags.case.spec.ts`
+- `src/domain/use-cases/tag/ResolveTags.case.ts`
+- `src/domain/use-cases/tag/ResolveTags.case.spec.ts`
+- `src/domain/use-cases/tag/index.ts`
+- `src/domain/use-cases/collection/CreateCollection.case.ts`
+- `src/domain/use-cases/collection/CreateCollection.case.spec.ts`
+- `src/domain/use-cases/collection/UpdateCollection.case.ts`
+- `src/domain/use-cases/collection/UpdateCollection.case.spec.ts`
+- `src/domain/use-cases/collection/DeleteCollection.case.spec.ts`
+- `src/domain/use-cases/collection/GetCollectionById.case.spec.ts`
+- `src/domain/use-cases/collection/ListCollection.case.spec.ts`
+- `src/domain/use-cases/miniature/CreateMiniature.case.ts`
+- `src/domain/use-cases/miniature/CreateMiniature.case.spec.ts`
+- `src/domain/use-cases/miniature/UpdateMiniature.case.ts`
+- `src/domain/use-cases/miniature/UpdateMiniature.case.spec.ts`
+- `src/domain/use-cases/miniature/DeleteMiniature.case.spec.ts`
+- `src/domain/use-cases/miniature/GetMiniatureById.case.spec.ts`
+- `src/domain/use-cases/miniature/GetMiniatureFilterOptions.case.spec.ts`
+- `src/domain/use-cases/miniature/ListMiniature.case.spec.ts`
+- `src/domain/use-cases/miniature/ListMiniaturesByCollection.case.spec.ts`
+- `src/infrastructure/database/dexie/schema.ts`
+- `src/infrastructure/database/dexie/ShelfBoxDatabase.ts`
+- `src/infrastructure/database/dexie/ShelfBoxDatabase.spec.ts`
+- `src/infrastructure/repositories/dexie/DexieTag.repository.ts`
+- `src/infrastructure/repositories/dexie/DexieTag.repository.spec.ts`
+- `src/infrastructure/repositories/dexie/DexieCollection.repository.spec.ts`
+- `src/infrastructure/repositories/dexie/DexieMiniature.repository.spec.ts`
+- `src/infrastructure/repositories/dexie/index.ts`
+- `src/app/composition/tag.ts`
+- `src/app/composition/collection.ts`
+- `src/app/composition/miniature.ts`
+- `src/app/composition/index.ts`
+- `src/app/dev/seed.ts`
+- `src/app/dev/seed.spec.ts`
+- `src/ui/components/tagInput.tsx`
+- `src/ui/hooks/tags/useTags.ts`
+- `src/ui/hooks/collections/useCollections.ts`
+- `src/ui/hooks/miniatures/useMiniatures.ts`
+- `src/ui/pages/CreateCollectionPage.tsx`
+- `src/ui/pages/CollectionEditPage.tsx`
+- `src/ui/pages/CollectionDetailsPage.tsx`
+- `src/ui/pages/CreateMiniaturePage.tsx`
+- `src/ui/pages/MiniatureEditPage.tsx`
+- `src/ui/pages/MiniatureDetailsPage.tsx`
+
+**Commits:**
+- `fb863d6` — feat(tag): adiciona entidade, repositório e casos de uso de tags (WEC-51)
+- `b711c26` — feat(database): adiciona persistência de tags e migração v3 (WEC-51)
+- `66efa65` — feat(collection): permite associar tags a coleções (WEC-51)
+- `f352da8` — feat(miniature): permite associar tags a miniaturas (WEC-51)
+- `b39a1ee` — feat(ui): adiciona entrada e exibicao de tags (WEC-51)
+- `95ec348` — feat(seed): inclui tags nos dados de exemplo (WEC-51)
+
+**Data:** 08/12/2026
