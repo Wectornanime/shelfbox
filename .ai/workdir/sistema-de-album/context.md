@@ -57,7 +57,7 @@
 
 ## Commits
 
-- Pendente (sem commit nesta sessão).
+- `09cbc01` — feat(miniature): adiciona álbum de imagens (WEC-48)
 
 ## Validações
 

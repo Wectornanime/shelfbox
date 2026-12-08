@@ -171,6 +171,6 @@
 - `src/ui/pages/MiniatureDetailsPage.tsx`
 
 **Commits:**
-- Pendente (sem commit nesta sessão)
+- `09cbc01` — feat(miniature): adiciona álbum de imagens (WEC-48)
 
 **Data:** 07/12/2026
