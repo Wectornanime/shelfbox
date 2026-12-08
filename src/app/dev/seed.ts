@@ -1,11 +1,18 @@
 import { imageService } from "@/app/composition/imageService";
 import Collection from "@/domain/entities/Collection";
 import Miniature from "@/domain/entities/Miniature";
+import Tag from "@/domain/entities/Tag";
+import { normalizeTagName } from "@/domain/utils/tag";
 import Image from "@/domain/value-objects/Image";
 import { dexieDatabase } from "@/infrastructure/database";
 
 const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 const SEED_DATE_START = Date.UTC(2025, 11, 1);
+
+interface SeedTag {
+  id: string;
+  name: string;
+}
 
 interface SeedImage {
   label: string;
@@ -36,6 +43,7 @@ export interface DevDatabaseStats {
   collections: number;
   miniatures: number;
   images: number;
+  tags: number;
 }
 
 export interface DevSeedCommands {
@@ -252,6 +260,90 @@ const SEED_COLLECTIONS: SeedCollection[] = [
   },
 ];
 
+const SEED_TAGS: SeedTag[] = [
+  { id: "dev-seed-tag-jdm", name: "JDM" },
+  { id: "dev-seed-tag-classicos", name: "Clássicos" },
+  { id: "dev-seed-tag-supercarros", name: "Supercarros" },
+  { id: "dev-seed-tag-rally", name: "Rally" },
+  { id: "dev-seed-tag-offroad", name: "Off-road" },
+  { id: "dev-seed-tag-cinema", name: "Cinema" },
+  { id: "dev-seed-tag-favoritas", name: "Favoritas" },
+  { id: "dev-seed-tag-hot-wheels", name: "Hot Wheels" },
+  { id: "dev-seed-tag-mini-gt", name: "Mini GT" },
+  { id: "dev-seed-tag-greenlight", name: "Greenlight" },
+];
+
+const SEED_COLLECTION_TAG_IDS: Record<string, string[]> = {
+  "dev-seed-collection-jdm": ["dev-seed-tag-jdm", "dev-seed-tag-classicos"],
+  "dev-seed-collection-supercars": [
+    "dev-seed-tag-supercarros",
+    "dev-seed-tag-classicos",
+  ],
+  "dev-seed-collection-rally": ["dev-seed-tag-rally", "dev-seed-tag-offroad"],
+  "dev-seed-collection-movies": [
+    "dev-seed-tag-cinema",
+    "dev-seed-tag-classicos",
+  ],
+};
+
+const SEED_MINIATURE_TAG_IDS: Record<string, string[]> = {
+  "dev-seed-miniature-skyline": [
+    "dev-seed-tag-jdm",
+    "dev-seed-tag-favoritas",
+    "dev-seed-tag-hot-wheels",
+  ],
+  "dev-seed-miniature-supra": [
+    "dev-seed-tag-jdm",
+    "dev-seed-tag-favoritas",
+    "dev-seed-tag-mini-gt",
+  ],
+  "dev-seed-miniature-rx7": ["dev-seed-tag-jdm"],
+  "dev-seed-miniature-nsx": ["dev-seed-tag-jdm", "dev-seed-tag-classicos"],
+  "dev-seed-miniature-gt3": [
+    "dev-seed-tag-supercarros",
+    "dev-seed-tag-favoritas",
+  ],
+  "dev-seed-miniature-f40": [
+    "dev-seed-tag-supercarros",
+    "dev-seed-tag-classicos",
+    "dev-seed-tag-favoritas",
+    "dev-seed-tag-hot-wheels",
+  ],
+  "dev-seed-miniature-countach": [
+    "dev-seed-tag-supercarros",
+    "dev-seed-tag-classicos",
+  ],
+  "dev-seed-miniature-f1": [
+    "dev-seed-tag-supercarros",
+    "dev-seed-tag-favoritas",
+  ],
+  "dev-seed-miniature-bronco": [
+    "dev-seed-tag-offroad",
+    "dev-seed-tag-greenlight",
+  ],
+  "dev-seed-miniature-defender": [
+    "dev-seed-tag-offroad",
+    "dev-seed-tag-favoritas",
+  ],
+  "dev-seed-miniature-wrx": ["dev-seed-tag-rally", "dev-seed-tag-favoritas"],
+  "dev-seed-miniature-delta": [
+    "dev-seed-tag-rally",
+    "dev-seed-tag-classicos",
+    "dev-seed-tag-mini-gt",
+  ],
+  "dev-seed-miniature-eleanor": [
+    "dev-seed-tag-cinema",
+    "dev-seed-tag-hot-wheels",
+    "dev-seed-tag-favoritas",
+  ],
+  "dev-seed-miniature-delorean": [
+    "dev-seed-tag-cinema",
+    "dev-seed-tag-classicos",
+    "dev-seed-tag-favoritas",
+  ],
+  "dev-seed-miniature-kitt": ["dev-seed-tag-cinema", "dev-seed-tag-greenlight"],
+};
+
 function createSeedDate(index: number): Date {
   return new Date(SEED_DATE_START + index * DAY_IN_MILLISECONDS);
 }
@@ -299,9 +391,21 @@ async function saveSeedImage(image: SeedImage): Promise<Image> {
 async function buildSeedData(): Promise<{
   collections: Collection[];
   miniatures: Miniature[];
+  tags: Tag[];
 }> {
   const collections: Collection[] = [];
   const miniatures: Miniature[] = [];
+  const tags: Tag[] = SEED_TAGS.map((seedTag, index) => {
+    const tagDate = createSeedDate(index);
+
+    return {
+      id: seedTag.id,
+      name: seedTag.name,
+      normalizedName: normalizeTagName(seedTag.name),
+      createdAt: tagDate,
+      updatedAt: tagDate,
+    };
+  });
   let miniatureIndex = 0;
 
   for (const [collectionIndex, seedCollection] of SEED_COLLECTIONS.entries()) {
@@ -313,7 +417,7 @@ async function buildSeedData(): Promise<{
       name: seedCollection.name,
       description: seedCollection.description,
       icon: icon.path,
-      tagIds: [],
+      tagIds: SEED_COLLECTION_TAG_IDS[seedCollection.id] ?? [],
       createdAt: collectionDate,
       updatedAt: collectionDate,
     });
@@ -330,7 +434,7 @@ async function buildSeedData(): Promise<{
         brand: seedMiniature.brand,
         scale: seedMiniature.scale,
         images: [image],
-        tagIds: [],
+        tagIds: SEED_MINIATURE_TAG_IDS[seedMiniature.id] ?? [],
         quantity: seedMiniature.quantity,
         favorite: seedMiniature.favorite,
         acquired: seedMiniature.acquired,
@@ -343,28 +447,31 @@ async function buildSeedData(): Promise<{
     }
   }
 
-  return { collections, miniatures };
+  return { collections, miniatures, tags };
 }
 
 async function hasDevDatabaseData(): Promise<boolean> {
-  const [collectionCount, miniatureCount] = await Promise.all([
+  const [collectionCount, miniatureCount, tagCount] = await Promise.all([
     dexieDatabase.collections.count(),
     dexieDatabase.miniatures.count(),
+    dexieDatabase.tags.count(),
   ]);
 
-  return collectionCount > 0 || miniatureCount > 0;
+  return collectionCount > 0 || miniatureCount > 0 || tagCount > 0;
 }
 
 async function populateDevDatabase(): Promise<void> {
   await clearDevDatabase();
 
-  const { collections, miniatures } = await buildSeedData();
+  const { collections, miniatures, tags } = await buildSeedData();
 
   await dexieDatabase.transaction(
     "rw",
     dexieDatabase.collections,
     dexieDatabase.miniatures,
+    dexieDatabase.tags,
     async () => {
+      await dexieDatabase.tags.bulkAdd(tags);
       await dexieDatabase.collections.bulkAdd(collections);
       await dexieDatabase.miniatures.bulkAdd(miniatures);
     },
@@ -372,13 +479,14 @@ async function populateDevDatabase(): Promise<void> {
 }
 
 export async function getDevDatabaseStats(): Promise<DevDatabaseStats> {
-  const [collections, miniatures, images] = await Promise.all([
+  const [collections, miniatures, images, tags] = await Promise.all([
     dexieDatabase.collections.count(),
     dexieDatabase.miniatures.count(),
     dexieDatabase.images.count(),
+    dexieDatabase.tags.count(),
   ]);
 
-  return { collections, miniatures, images };
+  return { collections, miniatures, images, tags };
 }
 
 export async function clearDevDatabase(): Promise<void> {
@@ -387,10 +495,12 @@ export async function clearDevDatabase(): Promise<void> {
     dexieDatabase.collections,
     dexieDatabase.miniatures,
     dexieDatabase.images,
+    dexieDatabase.tags,
     async () => {
       await dexieDatabase.images.clear();
       await dexieDatabase.miniatures.clear();
       await dexieDatabase.collections.clear();
+      await dexieDatabase.tags.clear();
     },
   );
 }
