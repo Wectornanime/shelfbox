@@ -12,21 +12,25 @@ import { useEffect, useState } from "react";
 import PageHeader from "@/ui/components/pageHeader";
 import Fab from "@/ui/components/fab";
 import MiniatureAlbum from "@/ui/components/miniatureAlbum";
+import TagInput from "@/ui/components/tagInput";
 import { BackIcon, CheckCircleIcon } from "@/ui/icons";
 import useAlbumDraft from "@/ui/hooks/miniatures/useAlbumDraft";
 import useMiniatures from "@/ui/hooks/miniatures/useMiniatures";
+import useTags from "@/ui/hooks/tags/useTags";
 import { parseDateInputValue } from "@/ui/utils/dateInput";
 
 export default function CreateMiniaturePage() {
   const navigate = useNavigate();
   const { collectionId } = useParams<{ collectionId: string }>();
   const { createMiniature, loading } = useMiniatures();
+  const { tags: tagOptions } = useTags();
 
   const album = useAlbumDraft();
 
   const [name, setName] = useState("");
   const [brand, setBrand] = useState("");
   const [scale, setScale] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
   const [quantity, setQuantity] = useState(1);
   const [favorite, setFavorite] = useState(false);
   const [acquired, setAcquired] = useState(true);
@@ -58,6 +62,7 @@ export default function CreateMiniaturePage() {
         acquired,
         acquiredAt: parseDateInputValue(acquiredAt),
         images: album.items.flatMap((item) => (item.file ? [item.file] : [])),
+        tags,
       });
 
       toast.success("Miniatura cadastrada com sucesso");
@@ -122,6 +127,8 @@ export default function CreateMiniaturePage() {
                 <Label>Escala</Label>
                 <Input placeholder="Ex.: 1:64" />
               </TextField>
+
+              <TagInput options={tagOptions} value={tags} onChange={setTags} />
 
               <NumberField
                 className="w-full"

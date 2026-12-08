@@ -19,6 +19,7 @@ export default function useMiniatures() {
     acquired?: boolean;
     acquiredAt?: Date;
     images?: File[];
+    tags?: string[];
   }) {
     try {
       setLoading(true);
@@ -47,6 +48,7 @@ export default function useMiniatures() {
           acquired: data.acquired,
           acquiredAt: data.acquiredAt,
           images,
+          tags: data.tags,
         });
       } catch (error) {
         await Promise.allSettled(

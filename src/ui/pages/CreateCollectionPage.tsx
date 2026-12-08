@@ -4,17 +4,21 @@ import { useEffect, useRef, useState } from "react";
 
 import PageHeader from "@/ui/components/pageHeader";
 import Fab from "@/ui/components/fab";
+import TagInput from "@/ui/components/tagInput";
 import { BackIcon, CheckCircleIcon } from "@/ui/icons";
 import useCollections from "@/ui/hooks/collections/useCollections";
+import useTags from "@/ui/hooks/tags/useTags";
 
 export default function CreateCollectionPage() {
   const navigate = useNavigate();
   const { createCollection } = useCollections();
+  const { tags: tagOptions } = useTags();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [image, setImage] = useState<File | null>(null);
@@ -55,6 +59,7 @@ export default function CreateCollectionPage() {
         name,
         description: description || undefined,
         image: image ? image : undefined,
+        tags,
       });
 
       toast.success("Coleção cadastrada com sucesso");
@@ -131,6 +136,8 @@ export default function CreateCollectionPage() {
                 <Label>Descrição</Label>
                 <TextArea placeholder="Uma nova coleção ..." rows={4} />
               </TextField>
+
+              <TagInput options={tagOptions} value={tags} onChange={setTags} />
             </form>
           </div>
         </section>

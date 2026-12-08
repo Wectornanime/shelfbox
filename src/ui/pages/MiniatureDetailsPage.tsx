@@ -1,6 +1,6 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { Button, toast } from "@heroui/react";
+import { Button, Chip, toast } from "@heroui/react";
 import clsx from "clsx";
 
 import PageHeader from "@/ui/components/pageHeader";
@@ -18,6 +18,7 @@ import {
 } from "@/ui/icons";
 import useMiniature from "@/ui/hooks/miniatures/useMiniature";
 import useUpdateMiniature from "@/ui/hooks/miniatures/useUpdateMiniature";
+import useTags from "@/ui/hooks/tags/useTags";
 import { formatDateLabel } from "@/ui/utils/dateInput";
 
 export default function MiniatureDetailsPage() {
@@ -29,6 +30,13 @@ export default function MiniatureDetailsPage() {
   }>();
   const { miniature, loading, error, setMiniature } = useMiniature(miniatureId);
   const { updateMiniature, loading: updating } = useUpdateMiniature();
+  const { tags: tagOptions } = useTags();
+
+  const miniatureTags = miniature
+    ? miniature.tagIds
+        .map((tagId) => tagOptions.find((tag) => tag.id === tagId)?.name)
+        .filter((name): name is string => Boolean(name))
+    : [];
 
   const [selectedImageId, setSelectedImageId] = useState<string | null>(null);
 
@@ -211,6 +219,25 @@ export default function MiniatureDetailsPage() {
                       {miniature.acquired
                         ? formatDateLabel(miniature.acquiredAt)
                         : "Não se aplica"}
+                    </dd>
+                  </div>
+                  <div className="flex items-start justify-between gap-4 py-3">
+                    <dt className="text-sm text-muted">Tags</dt>
+                    <dd className="flex min-w-0 flex-wrap justify-end gap-1.5">
+                      {miniatureTags.length > 0 ? (
+                        miniatureTags.map((name) => (
+                          <Chip
+                            key={name}
+                            color="accent"
+                            size="sm"
+                            variant="soft"
+                          >
+                            {name}
+                          </Chip>
+                        ))
+                      ) : (
+                        <span className="font-normal text-muted">Nenhuma</span>
+                      )}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-4 pt-3">
