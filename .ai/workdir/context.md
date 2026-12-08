@@ -179,7 +179,7 @@
 
 **Contexto:** `.ai/workdir/sistema-de-tags/context.md`
 
-**Resumo:** Tags 0..n para coleções e miniaturas, com normalização, reutilização/criação automática, entrada com sugestões e migração de banco v3.
+**Resumo:** Tags 0..n para coleções e miniaturas, com normalização, reutilização/criação automática, entrada com sugestões, busca por tags e migração de banco v3.
 
 **Arquivos afetados:**
 - `src/domain/entities/Tag.ts`
@@ -220,6 +220,7 @@
 - `src/infrastructure/repositories/dexie/DexieTag.repository.spec.ts`
 - `src/infrastructure/repositories/dexie/DexieCollection.repository.spec.ts`
 - `src/infrastructure/repositories/dexie/DexieMiniature.repository.spec.ts`
+- `src/infrastructure/repositories/dexie/tagNames.ts`
 - `src/infrastructure/repositories/dexie/index.ts`
 - `src/app/composition/tag.ts`
 - `src/app/composition/collection.ts`
@@ -245,5 +246,7 @@
 - `f352da8` — feat(miniature): permite associar tags a miniaturas (WEC-51)
 - `b39a1ee` — feat(ui): adiciona entrada e exibicao de tags (WEC-51)
 - `95ec348` — feat(seed): inclui tags nos dados de exemplo (WEC-51)
+- `dd7b020` — docs(context): registra contexto do sistema de tags (WEC-51)
+- `372b40c` — feat(search): include tags in collection and miniature searches (WEC-51)
 
 **Data:** 08/12/2026

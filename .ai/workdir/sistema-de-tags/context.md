@@ -2,7 +2,7 @@
 
 ## Visão Geral
 
-Sistema de tags 0..n para coleções e miniaturas. As tags são normalizadas (sem acentos, caixa e espaços redundantes), reutilizadas quando já existem, criadas automaticamente ao digitar um nome novo e associadas por `tagIds`. Inclui entrada com sugestões na UI, exibição em chips, migração de banco para a versão 3 e tags nos dados de exemplo.
+Sistema de tags 0..n para coleções e miniaturas. As tags são normalizadas (sem acentos, caixa e espaços redundantes), reutilizadas quando já existem, criadas automaticamente ao digitar um nome novo e associadas por `tagIds`. Inclui entrada com sugestões na UI, exibição em chips, busca por nome de tag, migração de banco para a versão 3 e tags nos dados de exemplo.
 
 ## Mudanças Realizadas
 
@@ -60,6 +60,7 @@ Sistema de tags 0..n para coleções e miniaturas. As tags são normalizadas (se
 - `src/infrastructure/repositories/dexie/DexieTag.repository.spec.ts`
 - `src/infrastructure/repositories/dexie/DexieCollection.repository.spec.ts`
 - `src/infrastructure/repositories/dexie/DexieMiniature.repository.spec.ts`
+- `src/infrastructure/repositories/dexie/tagNames.ts`
 - `src/infrastructure/repositories/dexie/index.ts`
 
 **Mudanças:**
@@ -67,7 +68,8 @@ Sistema de tags 0..n para coleções e miniaturas. As tags são normalizadas (se
 - Índices multientrada `*tagIds` em coleções e miniaturas.
 - Migração v2 → v3 preenche `tagIds` ausente com `[]`.
 - `DexieTagRepository` implementa listagem e persistência de tags.
-- Specs de repositório e de migração cobrem o novo schema e o conflito de `normalizedName`.
+- Busca de coleções e miniaturas resolve `tagIds` para nomes via `tagNames.ts` e inclui as tags no `matchesSearch`, com a mesma normalização de caixa/acentos.
+- Specs de repositório e de migração cobrem o novo schema, o conflito de `normalizedName` e a busca por tags.
 
 ### 3. Aplicação e Composição
 
@@ -121,6 +123,7 @@ Sistema de tags 0..n para coleções e miniaturas. As tags são normalizadas (se
 - A fronteira dos casos de uso aceita nomes de tags; IDs ficam restritos à persistência.
 - Atualizações distinguem campo ausente (preserva) de lista vazia (limpa).
 - Entrada de tags não usa `ComboBox`; o padrão é `TagInput` com sugestões e chips removíveis.
+- Busca textual inclui nomes de tags sem alterar a semântica existente de nome/descrição/marca.
 - Risco aceito: tags recém-criadas podem ficar órfãs se a criação da coleção/miniatura falhar depois da resolução.
 
 ## Commits
@@ -131,13 +134,15 @@ Sistema de tags 0..n para coleções e miniaturas. As tags são normalizadas (se
 - `f352da8` — feat(miniature): permite associar tags a miniaturas (WEC-51)
 - `b39a1ee` — feat(ui): adiciona entrada e exibicao de tags (WEC-51)
 - `95ec348` — feat(seed): inclui tags nos dados de exemplo (WEC-51)
+- `dd7b020` — docs(context): registra contexto do sistema de tags (WEC-51)
+- `372b40c` — feat(search): include tags in collection and miniature searches (WEC-51)
 
 ## Validações
 
 - OK. TypeScript (`npm run typecheck`)
 - OK. ESLint (`npm run lint`)
 - OK. Build (`npm run build`)
-- OK. Testes (`npm test -- --runInBand` - 24 suítes, 199 testes, cobertura 100% de statements/linhas nos casos de uso)
+- OK. Testes (`npm test -- --runInBand` - 24 suítes, 201 testes, cobertura 100% de statements/linhas nos casos de uso)
 
 ## Data
 
