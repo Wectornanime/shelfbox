@@ -50,6 +50,7 @@ describe("DeleteCollectionCase", () => {
     collectionRepository.findById.mockResolvedValue({
       id: collectionId,
       name: "Hot Wheels",
+      tagIds: [],
       createdAt: new Date(),
       updatedAt: new Date(),
     });

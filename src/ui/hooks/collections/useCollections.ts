@@ -73,6 +73,7 @@ export default function useCollections(params?: CollectionListParams) {
           name: data.name,
           description: data.description,
           icon: data.icon,
+          tags: data.tags,
         });
 
         setCollections((current) => [...current, collection]);

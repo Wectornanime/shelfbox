@@ -8,6 +8,7 @@ export default interface Miniature {
   brand: string;
   scale: string;
   images: Image[];
+  tagIds: string[];
   quantity: number;
   favorite: boolean;
   acquired: boolean;

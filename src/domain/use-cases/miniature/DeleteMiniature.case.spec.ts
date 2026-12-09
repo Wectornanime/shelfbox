@@ -65,6 +65,7 @@ describe("DeleteMiniatureCase", () => {
       scale: "1:64",
       favorite: false,
       acquired: true,
+      tagIds: [],
       images: [],
       quantity: 1,
       createdAt: expect.any(Date),
@@ -88,6 +89,7 @@ describe("DeleteMiniatureCase", () => {
       scale: "1:64",
       favorite: false,
       acquired: true,
+      tagIds: [],
       images: [
         { id: "image-1", path: "images/1.png" },
         { id: "image-2", path: "images/2.png" },
@@ -113,6 +115,7 @@ describe("DeleteMiniatureCase", () => {
       scale: "1:64",
       favorite: false,
       acquired: true,
+      tagIds: [],
       images: [{ id: "image-1", path: "images/1.png" }],
       quantity: 1,
       createdAt: new Date(),

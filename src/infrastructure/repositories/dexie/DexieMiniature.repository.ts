@@ -1,3 +1,5 @@
+import { loadTagNamesById, resolveTagNames } from "./tagNames";
+
 import Miniature from "@/domain/entities/Miniature";
 import {
   MiniatureFilterOptions,
@@ -44,10 +46,15 @@ export default class DexieMiniatureRepository implements MiniatureRepository {
       .equals(collectionId);
 
     const term = params?.term?.trim();
+    const tagNamesById = term ? await loadTagNamesById() : undefined;
 
-    if (term) {
+    if (term && tagNamesById) {
       query = query.filter((miniature) =>
-        matchesSearch(term, [miniature.name, miniature.brand]),
+        matchesSearch(term, [
+          miniature.name,
+          miniature.brand,
+          ...resolveTagNames(miniature.tagIds, tagNamesById),
+        ]),
       );
     }
 

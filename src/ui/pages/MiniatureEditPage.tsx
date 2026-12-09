@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   Button,
@@ -14,12 +14,14 @@ import {
 import PageHeader from "@/ui/components/pageHeader";
 import Fab from "@/ui/components/fab";
 import MiniatureAlbum from "@/ui/components/miniatureAlbum";
+import TagInput from "@/ui/components/tagInput";
 import UserDialogConfirm from "@/ui/components/userDialogConfirm";
 import { BackIcon, SaveIcon, TrashIcon } from "@/ui/icons";
 import useAlbumDraft from "@/ui/hooks/miniatures/useAlbumDraft";
 import useMiniature from "@/ui/hooks/miniatures/useMiniature";
 import useDeleteMiniature from "@/ui/hooks/miniatures/useDeleteMiniature";
 import useUpdateMiniature from "@/ui/hooks/miniatures/useUpdateMiniature";
+import useTags from "@/ui/hooks/tags/useTags";
 import {
   formatDateInputValue,
   parseDateInputValue,
@@ -53,10 +55,13 @@ export default function MiniatureEditPage() {
     error: deleteError,
   } = useDeleteMiniature();
 
+  const { tags: tagOptions, loading: tagsLoading } = useTags();
+
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [brand, setBrand] = useState("");
   const [scale, setScale] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
   const [quantity, setQuantity] = useState(1);
   const [favorite, setFavorite] = useState(false);
   const [acquired, setAcquired] = useState(true);
@@ -64,6 +69,7 @@ export default function MiniatureEditPage() {
   const [albumLoading, setAlbumLoading] = useState(true);
 
   const album = useAlbumDraft();
+  const tagsInitializedRef = useRef(false);
 
   const [error, setError] = useState<Error | null>(null);
 
@@ -136,6 +142,18 @@ export default function MiniatureEditPage() {
     };
   }, [miniature]);
 
+  useEffect(() => {
+    if (tagsInitializedRef.current || !miniature || tagsLoading) return;
+
+    tagsInitializedRef.current = true;
+
+    setTags(
+      miniature.tagIds
+        .map((tagId) => tagOptions.find((tag) => tag.id === tagId)?.name)
+        .filter((name): name is string => Boolean(name)),
+    );
+  }, [miniature, tagOptions, tagsLoading]);
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!miniature) return;
@@ -191,6 +209,7 @@ export default function MiniatureEditPage() {
           acquired,
           acquiredAt: parseDateInputValue(acquiredAt),
           images: finalImages,
+          tags,
         },
       });
     } catch (error) {
@@ -344,6 +363,12 @@ export default function MiniatureEditPage() {
                   <Label>Escala</Label>
                   <Input />
                 </TextField>
+
+                <TagInput
+                  options={tagOptions}
+                  value={tags}
+                  onChange={setTags}
+                />
 
                 <NumberField
                   className="w-full"

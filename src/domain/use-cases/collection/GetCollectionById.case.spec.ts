@@ -51,6 +51,7 @@ describe("GetCollectionByIdCase", () => {
     const collection = {
       id: collectionId,
       name: "Hot Wheels",
+      tagIds: [],
       createdAt: new Date(),
       updatedAt: new Date(),
     };

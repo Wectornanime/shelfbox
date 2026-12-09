@@ -1,12 +1,25 @@
 import { DexieCollectionRepository } from "./";
 
 import Collection from "@/domain/entities/Collection";
+import Tag from "@/domain/entities/Tag";
 import { dexieDatabase } from "@/infrastructure/database";
 
 function createCollection(overrides: Partial<Collection> = {}): Collection {
   return {
     id: "collection-1",
     name: "Hot Wheels",
+    tagIds: [],
+    createdAt: new Date("2026-01-01T00:00:00.000Z"),
+    updatedAt: new Date("2026-01-01T00:00:00.000Z"),
+    ...overrides,
+  };
+}
+
+function createTag(overrides: Partial<Tag> = {}): Tag {
+  return {
+    id: "tag-1",
+    name: "JDM",
+    normalizedName: "jdm",
     createdAt: new Date("2026-01-01T00:00:00.000Z"),
     updatedAt: new Date("2026-01-01T00:00:00.000Z"),
     ...overrides,
@@ -20,6 +33,7 @@ describe("DexieCollectionRepository", () => {
     repository = new DexieCollectionRepository();
 
     await dexieDatabase.collections.clear();
+    await dexieDatabase.tags.clear();
   });
 
   it("should create a collection", async () => {
@@ -135,6 +149,36 @@ describe("DexieCollectionRepository", () => {
     await dexieDatabase.collections.bulkAdd(collections);
 
     const result = await repository.findAll({ term: "ESCALA" });
+
+    expect(result).toEqual([collections[1]]);
+  });
+
+  it("should filter collections by tag name ignoring case and accents", async () => {
+    const jdmTag = createTag();
+    const classicTag = createTag({
+      id: "tag-2",
+      name: "Clássicos",
+      normalizedName: "classicos",
+    });
+
+    await dexieDatabase.tags.bulkAdd([jdmTag, classicTag]);
+
+    const collections = [
+      createCollection({
+        id: "collection-1",
+        name: "Hot Wheels",
+        tagIds: [jdmTag.id],
+      }),
+      createCollection({
+        id: "collection-2",
+        name: "Maisto",
+        tagIds: [classicTag.id],
+      }),
+    ];
+
+    await dexieDatabase.collections.bulkAdd(collections);
+
+    const result = await repository.findAll({ term: "CLASSICOS" });
 
     expect(result).toEqual([collections[1]]);
   });

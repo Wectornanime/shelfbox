@@ -4,11 +4,13 @@ import { Button, Card, Input, Label, TextField, toast } from "@heroui/react";
 
 import PageHeader from "@/ui/components/pageHeader";
 import Fab from "@/ui/components/fab";
+import TagInput from "@/ui/components/tagInput";
 import UserDialogConfirm from "@/ui/components/userDialogConfirm";
 import { BackIcon, SaveIcon, TrashIcon } from "@/ui/icons";
 import useCollection from "@/ui/hooks/collections/useCollection";
 import useDeleteCollection from "@/ui/hooks/collections/useDeleteCollection";
 import useUpdateCollection from "@/ui/hooks/collections/useUpdateCollection";
+import useTags from "@/ui/hooks/tags/useTags";
 import { imageService } from "@/app/composition/imageService";
 
 export default function CollectionEditPage() {
@@ -36,12 +38,16 @@ export default function CollectionEditPage() {
     error: deleteError,
   } = useDeleteCollection();
 
+  const { tags: tagOptions, loading: tagsLoading } = useTags();
+
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
   const [image, setImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const tagsInitializedRef = useRef(false);
 
   const [error, setError] = useState<string | null>(null);
   const loading = collectionLoading || updateLoading || deleteLoading;
@@ -103,6 +109,18 @@ export default function CollectionEditPage() {
     };
   }, [collection]);
 
+  useEffect(() => {
+    if (tagsInitializedRef.current || !collection || tagsLoading) return;
+
+    tagsInitializedRef.current = true;
+
+    setTags(
+      collection.tagIds
+        .map((tagId) => tagOptions.find((tag) => tag.id === tagId)?.name)
+        .filter((name): name is string => Boolean(name)),
+    );
+  }, [collection, tagOptions, tagsLoading]);
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -134,6 +152,7 @@ export default function CollectionEditPage() {
           name,
           description: description || undefined,
           icon: newIcon,
+          tags,
         },
       });
 
@@ -268,6 +287,12 @@ export default function CollectionEditPage() {
                   <Label>Descrição</Label>
                   <Input />
                 </TextField>
+
+                <TagInput
+                  options={tagOptions}
+                  value={tags}
+                  onChange={setTags}
+                />
               </form>
             </div>
           </section>

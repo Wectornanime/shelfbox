@@ -1,11 +1,12 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useEffect } from "react";
-import { toast } from "@heroui/react";
+import { Chip, toast } from "@heroui/react";
 
 import PageHeader from "@/ui/components/pageHeader";
 import Fab from "@/ui/components/fab";
 import { BackIcon, EditIcon } from "@/ui/icons";
 import useCollection from "@/ui/hooks/collections/useCollection";
+import useTags from "@/ui/hooks/tags/useTags";
 import ShelfBoxImage from "@/ui/components/shelfBoxImage";
 
 export default function CollectionDetailsPage() {
@@ -14,6 +15,13 @@ export default function CollectionDetailsPage() {
     collectionId: string;
   }>();
   const { collection, loading, error } = useCollection(collectionId);
+  const { tags: tagOptions } = useTags();
+
+  const collectionTags = collection
+    ? collection.tagIds
+        .map((tagId) => tagOptions.find((tag) => tag.id === tagId)?.name)
+        .filter((name): name is string => Boolean(name))
+    : [];
 
   useEffect(() => {
     if (!error) return;
@@ -68,6 +76,19 @@ export default function CollectionDetailsPage() {
                   {collection.description || "Nenhuma descrição adicionada."}
                 </p>
               </div>
+
+              {collectionTags.length > 0 ? (
+                <div className="rounded-3xl border border-foreground/10 bg-surface p-5 shadow-sm sm:p-6">
+                  <h2 className="mb-3 text-lg font-semibold">Tags</h2>
+                  <div className="flex flex-wrap gap-2">
+                    {collectionTags.map((name) => (
+                      <Chip key={name} color="accent" size="sm" variant="soft">
+                        {name}
+                      </Chip>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
             </div>
           </section>
         ) : null}

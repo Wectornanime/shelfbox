@@ -81,6 +81,7 @@ O índice `.ai/workdir/context.md` DEVE permanecer sincronizado com os contextos
 - Os commits DEVEM seguir o padrão Conventional Commits.
 - O husky executa as validações automaticamente (lint-staged).
 - Se as validações forem puladas, elas DEVEM ser executadas manualmente antes do commit.
+- OS commits DEVEM ser feitos em ingles.
 
 ### 5. Nomenclatura
 

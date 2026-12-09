@@ -37,6 +37,7 @@ describe("ListMiniaturesByCollectionCase", () => {
     validCollection = {
       id: "collection-1",
       name: "Hot Wheels",
+      tagIds: [],
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -109,6 +110,7 @@ describe("ListMiniaturesByCollectionCase", () => {
         favorite: false,
         acquired: true,
         images: [],
+        tagIds: [],
         quantity: 1,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -122,6 +124,7 @@ describe("ListMiniaturesByCollectionCase", () => {
         favorite: true,
         acquired: false,
         images: [],
+        tagIds: [],
         quantity: 1,
         createdAt: new Date(),
         updatedAt: new Date(),
