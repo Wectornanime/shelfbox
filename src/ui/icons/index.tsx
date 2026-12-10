@@ -17,9 +17,12 @@ export {
   ListSortDescendingIcon,
   CheckCircleIcon,
   ChevronDownIcon,
+  ChevronLeft as ChevronLeftIcon,
+  ChevronRight as ChevronRightIcon,
   FileExclamationPointIcon as NotFoundIcon,
   Heart as HeartOutlineIcon,
   CircleX as XCircleIcon,
+  ExternalLink as OpenIcon,
   HomeIcon,
   Images as GalleryIcon,
   InfoIcon,
@@ -31,4 +34,5 @@ export {
   SaveIcon,
   Star as StarIcon,
   TrashIcon,
+  X as CloseIcon,
 } from "lucide-react";
