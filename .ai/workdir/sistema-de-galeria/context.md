@@ -79,6 +79,7 @@ Galeria global (`/gallery`) e por coleção (`/collections/:collectionId/gallery
 - Lightbox customizado no lugar do `Modal` do HeroUI, cuja API baseada em react-aria-components é mais complexa que o necessário.
 - Ao abrir o lightbox a partir de um grupo, a navegação fica restrita às imagens daquele grupo.
 - Estados de loading, erro e vazio são parte da tela, não polimento opcional.
+- `Fab` usa `bottom-24` para ficar acima da barra de navegação inferior, sem sobreposição.
 
 ## Fora de Escopo
 
