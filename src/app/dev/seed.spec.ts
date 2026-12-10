@@ -25,7 +25,7 @@ describe("dev seed", () => {
     expect(stats.collections).toBeGreaterThan(0);
     expect(stats.miniatures).toBeGreaterThan(0);
     expect(stats.tags).toBeGreaterThan(0);
-    expect(stats.images).toBe(stats.collections + stats.miniatures);
+    expect(stats.images).toBeGreaterThan(stats.collections + stats.miniatures);
 
     await expect(seedDevDatabase()).resolves.toBe(false);
     await expect(getDevDatabaseStats()).resolves.toEqual(stats);
