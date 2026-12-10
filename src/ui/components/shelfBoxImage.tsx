@@ -10,6 +10,7 @@ interface ShelfBoxImageProps {
   path: string;
   alt?: string;
   className?: string;
+  imageClassName?: string;
   onClick?: MouseEventHandler<HTMLDivElement>;
 }
 
@@ -17,6 +18,7 @@ export default function ShelfBoxImage({
   path,
   alt,
   className,
+  imageClassName,
   onClick,
 }: ShelfBoxImageProps) {
   const [url, setUrl] = useState<string | null>(null);
@@ -72,7 +74,10 @@ export default function ShelfBoxImage({
       ) : (
         <img
           alt={alt ?? "Preview da miniatura"}
-          className="absolute inset-0 h-full w-full object-cover"
+          className={clsx(
+            "absolute inset-0 h-full w-full",
+            imageClassName ?? "object-cover",
+          )}
           src={url ?? "/no-image-found-360x250.png"}
         />
       )}

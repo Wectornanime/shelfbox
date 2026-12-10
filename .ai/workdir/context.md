@@ -250,3 +250,40 @@
 - `372b40c` — feat(search): include tags in collection and miniature searches (WEC-51)
 
 **Data:** 08/12/2026
+
+## sistema-de-galeria
+
+**Contexto:** `.ai/workdir/sistema-de-galeria/context.md`
+
+**Resumo:** Galeria global e por coleção com grade plana/agrupada por miniatura, lightbox acessível, abas Coleções/Galeria na barra inferior e entrada a partir da coleção.
+
+**Arquivos afetados:**
+- `src/domain/models/gallery.model.ts`
+- `src/domain/use-cases/gallery/ListGallery.case.ts`
+- `src/domain/use-cases/gallery/ListGallery.case.spec.ts`
+- `src/domain/use-cases/gallery/index.ts`
+- `src/app/composition/gallery.ts`
+- `src/app/composition/index.ts`
+- `src/app/config/router.ts`
+- `src/app/config/site.ts`
+- `src/app/dev/seed.ts`
+- `src/app/dev/seed.spec.ts`
+- `src/ui/components/mobileNavbar.tsx`
+- `src/ui/layouts/mobileLayout.tsx`
+- `src/ui/icons/index.tsx`
+- `src/ui/components/shelfBoxImage.tsx`
+- `src/ui/components/imageLightbox.tsx`
+- `src/ui/components/galleryGrid.tsx`
+- `src/ui/hooks/gallery/useGallery.ts`
+- `src/ui/pages/GalleryPage.tsx`
+- `src/ui/pages/ListMiniaturesByCollectionIdPage.tsx`
+
+**Commits:**
+- `db4331e` — feat(gallery): add gallery read use case (WEC-60)
+- `dd86c76` — chore(seed): add extra gallery images to dev seed (WEC-60)
+- `0ff3c0a` — feat(nav): add collections and gallery tabs (WEC-59)
+- `cf51a46` — feat(gallery): add accessible image lightbox (WEC-62)
+- `34bd6d2` — feat(gallery): add gallery page with grouped grid (WEC-61)
+- `3879d39` — feat(collections): add collection gallery entry point (WEC-61)
+
+**Data:** 09/12/2026

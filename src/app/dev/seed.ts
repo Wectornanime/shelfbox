@@ -29,6 +29,7 @@ interface SeedMiniature {
   favorite: boolean;
   acquired: boolean;
   image: SeedImage;
+  gallery?: SeedImage[];
 }
 
 interface SeedCollection {
@@ -77,6 +78,10 @@ const SEED_COLLECTIONS: SeedCollection[] = [
         favorite: true,
         acquired: true,
         image: { label: "SKYLINE", colors: ["#3b82f6", "#1e3a8a"] },
+        gallery: [
+          { label: "SKYLINE SIDE", colors: ["#60a5fa", "#1e40af"] },
+          { label: "SKYLINE REAR", colors: ["#818cf8", "#312e81"] },
+        ],
       },
       {
         id: "dev-seed-miniature-supra",
@@ -88,6 +93,7 @@ const SEED_COLLECTIONS: SeedCollection[] = [
         favorite: true,
         acquired: false,
         image: { label: "SUPRA", colors: ["#f97316", "#7c2d12"] },
+        gallery: [{ label: "SUPRA SIDE", colors: ["#fb923c", "#9a3412"] }],
       },
       {
         id: "dev-seed-miniature-rx7",
@@ -140,6 +146,10 @@ const SEED_COLLECTIONS: SeedCollection[] = [
         favorite: true,
         acquired: true,
         image: { label: "F40", colors: ["#dc2626", "#450a0a"] },
+        gallery: [
+          { label: "F40 SIDE", colors: ["#ef4444", "#7f1d1d"] },
+          { label: "F40 REAR", colors: ["#f87171", "#991b1b"] },
+        ],
       },
       {
         id: "dev-seed-miniature-countach",
@@ -233,6 +243,7 @@ const SEED_COLLECTIONS: SeedCollection[] = [
         favorite: true,
         acquired: true,
         image: { label: "ELEANOR", colors: ["#64748b", "#1e293b"] },
+        gallery: [{ label: "ELEANOR SIDE", colors: ["#94a3b8", "#334155"] }],
       },
       {
         id: "dev-seed-miniature-delorean",
@@ -424,7 +435,12 @@ async function buildSeedData(): Promise<{
 
     for (const seedMiniature of seedCollection.miniatures) {
       const miniatureDate = createSeedDate(10 + miniatureIndex);
-      const image = await saveSeedImage(seedMiniature.image);
+      const coverImage = await saveSeedImage(seedMiniature.image);
+      const galleryImages = await Promise.all(
+        (seedMiniature.gallery ?? []).map((galleryImage) =>
+          saveSeedImage(galleryImage),
+        ),
+      );
 
       miniatures.push({
         id: seedMiniature.id,
@@ -433,7 +449,7 @@ async function buildSeedData(): Promise<{
         description: seedMiniature.description,
         brand: seedMiniature.brand,
         scale: seedMiniature.scale,
-        images: [image],
+        images: [coverImage, ...galleryImages],
         tagIds: SEED_MINIATURE_TAG_IDS[seedMiniature.id] ?? [],
         quantity: seedMiniature.quantity,
         favorite: seedMiniature.favorite,

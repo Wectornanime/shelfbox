@@ -8,7 +8,7 @@ import MiniatureCard from "../components/miniatureCard";
 import MiniatureFilterPanel from "@/ui/components/miniatureFilterPanel";
 import PageHeader from "@/ui/components/pageHeader";
 import SortSelect from "@/ui/components/sortSelect";
-import { BackIcon, InfoIcon, PlusCircleIcon } from "@/ui/icons";
+import { BackIcon, GalleryIcon, InfoIcon, PlusCircleIcon } from "@/ui/icons";
 import useMiniaturesByCollection from "@/ui/hooks/miniatures/useMiniaturesByCollection";
 import useMiniatureFilterOptions from "@/ui/hooks/miniatures/useMiniatureFilterOptions";
 import useUpdateMiniature from "@/ui/hooks/miniatures/useUpdateMiniature";
@@ -95,9 +95,14 @@ export default function ListMiniaturesByCollectionIdPage() {
           </Link>
         }
         right={
-          <Link to={`info`}>
-            <InfoIcon />
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link aria-label="Abrir galeria da coleção" to="gallery">
+              <GalleryIcon />
+            </Link>
+            <Link aria-label="Abrir informações da coleção" to={`info`}>
+              <InfoIcon />
+            </Link>
+          </div>
         }
         title="ShelfBox"
       />

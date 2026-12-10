@@ -1,5 +1,6 @@
 import CreateCollectionPage from "@pages/CreateCollectionPage";
 import CreateMiniaturePage from "@pages/CreateMiniaturePage";
+import GalleryPage from "@pages/GalleryPage";
 import IndexPage from "@pages/index";
 import ListMiniaturesByCollectionIdPage from "@pages/ListMiniaturesByCollectionIdPage";
 import MiniatureDetailsPage from "@pages/MiniatureDetailsPage";
@@ -22,8 +23,10 @@ interface RouterConfig {
 export const routes = {
   external: {
     "/": IndexPage,
+    "/gallery": GalleryPage,
     "/collections/new": CreateCollectionPage,
     "/collections/:collectionId": ListMiniaturesByCollectionIdPage,
+    "/collections/:collectionId/gallery": GalleryPage,
     "/collections/:collectionId/edit": CollectionEditPage,
     "/collections/:collectionId/info": CollectionDetailsPage,
     "/collections/:collectionId/miniatures/new": CreateMiniaturePage,
