@@ -2,7 +2,7 @@
 
 ## Visão Geral
 
-Página de lista de desejos (`/wishlist`) que reúne, em um único lugar, todas as miniaturas não adquiridas (`acquired === false`) de todas as coleções. A tela usa os cards existentes com capa em grayscale, mostra o nome da coleção de origem e permite favoritar ou marcar como adquirido sem sair da página. A navegação inferior ganhou a aba Desejos. Sem migração de schema: a lista é derivada de `Miniature.acquired`.
+Página de lista de desejos (`/wishlist`) que reúne, em um único lugar, todas as miniaturas não adquiridas (`acquired === false`) de todas as coleções. A tela usa os cards existentes com capa em grayscale, mostra o nome da coleção de origem e permite favoritar ou marcar como adquirido sem sair da página. Um filtro por coleção restringe os itens exibidos à coleção escolhida. A navegação inferior ganhou a aba Desejos. Sem migração de schema: a lista é derivada de `Miniature.acquired`.
 
 ## Mudanças Realizadas
 
@@ -13,12 +13,15 @@ Página de lista de desejos (`/wishlist`) que reúne, em um único lugar, todas 
 - `src/domain/use-cases/wishlist/ListWishlist.case.ts`
 - `src/domain/use-cases/wishlist/ListWishlist.case.spec.ts`
 - `src/domain/use-cases/wishlist/index.ts`
+- `src/domain/utils/wishlist.ts`
+- `src/domain/utils/wishlist.spec.ts`
 
 **Mudanças:**
 - `WishlistEntry { collectionId, collectionName?, miniatureId, name, brand, scale, image?, favorite, quantity }`.
 - `ListWishlistCase` busca miniaturas e coleções em paralelo, filtra `!acquired` em memória (IndexedDB não indexa booleanos), resolve `collectionName` por `collectionId` e aplica ordenação padrão `createdAt desc`.
 - Itens cuja coleção não existe continuam na lista com `collectionName` indefinido e link pelo `collectionId` da miniatura.
 - Spec cobre filtro de não adquiridos, ordenação, paginação de campos, lista vazia e coleção ausente.
+- `listWishlistCollections` gera opções únicas de coleção ordenadas por nome (fallback "Coleção removida"); `filterWishlistByCollection` filtra preservando o tipo do item; spec cobre deduplicação, ordenação, fallback e filtro.
 
 ### 2. Composição
 
@@ -55,16 +58,30 @@ Página de lista de desejos (`/wishlist`) que reúne, em um único lugar, todas 
 - `navMenuItems` ganhou a aba Desejos (`/wishlist`) com ícone `Bookmark` (`WishlistIcon`), mantendo Coleções ativa em `/collections/*`.
 - A aba usa o rótulo curto "Desejos" para caber na barra inferior; o título da página é "Lista de desejos".
 
+### 5. Filtro por coleção
+
+**Arquivos:**
+- `src/ui/components/collectionFilter.tsx`
+- `src/ui/pages/WishlistPage.tsx`
+- `src/domain/utils/wishlist.ts`
+- `src/domain/utils/wishlist.spec.ts`
+
+**Mudanças:**
+- `CollectionFilter` usa `Popover` + `Button` (padrão do `MiniatureFilterPanel`) com "Todas as coleções" e as coleções presentes na wishlist.
+- As opções são derivadas dos itens já carregados (`listWishlistCollections`), sem nova consulta; a seleção é aplicada em memória (`filterWishlistByCollection`) via `useMemo`.
+- A contagem mostra `X de Y itens` quando há filtro; se a coleção selecionada deixar de existir após recarregar, a seleção volta para "Todas".
+- Empty state dedicado quando o filtro não retorna itens.
+
 ## Padrão Estabelecido
 
 - A wishlist é somente leitura quanto à estrutura de dados; a lista é derivada de `acquired`, sem schema ou índice novo.
-- Filtros/ordenação configuráveis ficam fora deste escopo; a ordenação é fixa (`createdAt desc`).
+- A ordenação é fixa (`createdAt desc`); o filtro por coleção é aplicado em memória sobre os itens já carregados, sem consulta extra.
 - A resolução de URL de imagem fica no hook, seguindo `useMiniaturesByCollection`.
 - Cards reutilizados com `to`/`subtitle` opcionais, sem duplicar componente.
 
 ## Fora de Escopo
 
-- Busca, filtros ou ordenação configurável na wishlist.
+- Busca, ordenação configurável e filtros além de coleção.
 - Preencher `acquiredAt` pela ação rápida (continua nos formulários de criar/editar).
 - Wishlist por coleção, listas nomeadas ou login/sincronização.
 - Alterações de schema ou migração.
@@ -75,12 +92,13 @@ Página de lista de desejos (`/wishlist`) que reúne, em um único lugar, todas 
 - `82b6332` — feat(wishlist): compose wishlist use case (WEC-50)
 - `03c6e7e` — feat(wishlist): add wishlist page and hook (WEC-50)
 - `3705ef8` — feat(wishlist): add wishlist route and navigation tab (WEC-50)
+- `d09a795` — feat(wishlist): add collection filter (WEC-50)
 
 ## Validações
 
 - OK. TypeScript (`npm run typecheck`)
 - OK. ESLint (`npm run lint`)
-- OK. Testes (`npm test` - 26 suítes, 209 testes; `ListWishlist.case.ts` com 100% de cobertura)
+- OK. Testes (`npm test` - 27 suítes, 214 testes; `ListWishlist.case.ts` com 100% de cobertura)
 - OK. Build (`npm run build`)
 
 ## Data
