@@ -2,7 +2,7 @@
 
 ## Visão Geral
 
-Ajustes gerais do ShelfBox (WEC-63): padronização dos nomes dos hooks de dados por responsabilidade, separação entre listagem e criação de coleções, extração da resolução de URLs de imagem para um mapper de UI, compactação da barra de navegação mobile e implementação do fluxo de atualização do PWA com aviso ao usuário. Os specs de casos de uso, repositórios e banco foram padronizados para usar `sut` como unidade sob teste e `result` para o retorno de `execute`.
+Ajustes gerais do ShelfBox (WEC-63): padronização dos nomes dos hooks de dados por responsabilidade, separação entre listagem e criação de coleções, extração da resolução de URLs de imagem para um mapper de UI, compactação da barra de navegação mobile, implementação do fluxo de atualização do PWA com aviso ao usuário e zoom de imagens no lightbox da galeria. Os specs de casos de uso, repositórios e banco foram padronizados para usar `sut` como unidade sob teste e `result` para o retorno de `execute`.
 
 ## Mudanças Realizadas
 
@@ -49,6 +49,21 @@ Ajustes gerais do ShelfBox (WEC-63): padronização dos nomes dos hooks de dados
 **Mudanças:**
 - Barra inferior mais compacta (`w-[70%] max-w-[18rem]`, padding e ícones reduzidos) e `pb-24` no layout para acomodar a navegação.
 
+### Zoom na galeria
+
+**Arquivos:**
+- `src/ui/utils/imageZoom.ts`
+- `src/ui/utils/imageZoom.spec.ts`
+- `src/ui/components/imageLightbox.tsx`
+- `src/ui/icons/index.tsx`
+
+**Mudanças:**
+- `imageZoom.ts` centraliza os cálculos puros de zoom e pan: `clampZoom` (limite de 1x a 4x), `clampZoomOffset` (limita o deslocamento à área excedente da imagem), `applyZoom` (zoom ancorado em um ponto) e `panZoom` (arrasto com clamp).
+- O lightbox permite ampliar com a roda do mouse (âncora no cursor), pinça com dois dedos, duplo clique (alterna para 2,5x e volta), botões de mais/menos e percentual, além das teclas `+`, `-` e `0`.
+- Com a imagem ampliada, arrastar move a visualização; o deslocamento é limitado para não expor áreas vazias.
+- O zoom é reiniciado ao trocar de imagem, e a navegação existente (`Escape`, setas, botões anterior/próximo e link de detalhes) foi preservada.
+- Foram adicionados `ZoomInIcon`, `ZoomOutIcon` e `ResetZoomIcon` aos ícones da UI.
+
 ### Atualização do PWA
 
 **Arquivos:**
@@ -86,10 +101,12 @@ Ajustes gerais do ShelfBox (WEC-63): padronização dos nomes dos hooks de dados
 - `7dba6e1` — refactor(ui): compact mobile navigation and layout (WEC-63)
 - `27089d0` — feat(pwa): prompt user when a new version is available (WEC-63)
 - `b16b4c5` — test: standardize specs on sut naming (WEC-63)
+- `9b76b6e` — docs(context): register hooks and PWA adjustments (WEC-63)
+- `33c2616` — feat(gallery): add zoomable image lightbox (WEC-63)
 
 ## Validações
 
 - ✅ TypeScript (`npm run typecheck`)
 - ✅ ESLint (`npm run lint`)
-- ✅ Testes (`npm test`) — 28 suites, 220 testes
+- ✅ Testes (`npm test`) — 29 suites, 229 testes
 - ✅ Build (`npm run build`)
