@@ -17,7 +17,7 @@ export default function MobileNavbar() {
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed bottom-4 left-1/2 z-40 flex w-[75%] max-w-xs -translate-x-1/2 justify-center gap-2 rounded-xl bg-gray-600 p-2 shadow-lg"
+      className="fixed bottom-4 left-1/2 z-40 flex w-[70%] max-w-[18rem] -translate-x-1/2 justify-center gap-1.5 rounded-xl bg-gray-600 p-1.5 shadow-lg"
     >
       {siteConfig.navMenuItems.map((item) => {
         const Icon = NAV_ICONS[item.icon as keyof typeof NAV_ICONS];
@@ -28,7 +28,7 @@ export default function MobileNavbar() {
             aria-label={item.label}
             className={({ isActive }) =>
               clsx(
-                "flex flex-1 flex-col items-center gap-1 rounded-lg px-3 py-2 text-xs font-medium transition-colors",
+                "flex flex-1 flex-col items-center gap-0.5 rounded-lg px-2 py-1.5 text-[11px] font-medium transition-colors",
                 isActive
                   ? "bg-white/15 text-white"
                   : "text-white/70 hover:text-white",
@@ -37,7 +37,7 @@ export default function MobileNavbar() {
             end={item.href === "/" ? !isCollectionRoute : undefined}
             to={item.href}
           >
-            <Icon size={20} />
+            <Icon size={18} />
             <span>{item.label}</span>
           </NavLink>
         );
