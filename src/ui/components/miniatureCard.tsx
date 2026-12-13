@@ -16,6 +16,8 @@ interface MiniatureCardProps {
   image?: ImageViewModel;
   favorite: boolean;
   acquired: boolean;
+  to?: string;
+  subtitle?: string;
   onToggleFavorite: () => void;
   onToggleAcquired: () => void;
 }
@@ -26,12 +28,17 @@ export default function MiniatureCard({
   title,
   favorite,
   acquired,
+  to,
+  subtitle,
   onToggleFavorite,
   onToggleAcquired,
 }: MiniatureCardProps) {
   return (
     <Card className="relative flex w-24 gap-2 overflow-hidden rounded-md p-0">
-      <Link className="flex w-full flex-col gap-2" to={`miniatures/${id}`}>
+      <Link
+        className="flex w-full flex-col gap-2"
+        to={to ?? `miniatures/${id}`}
+      >
         <img
           alt={image?.alt ?? "Miniature preview"}
           className={clsx(
@@ -42,8 +49,14 @@ export default function MiniatureCard({
           src={image?.url ?? "/no-image-found-360x250.png"}
         />
         <CardHeader className="px-2 pb-1">
-          <CardTitle>{title}</CardTitle>
-          {/* <CardDescription>148 members</CardDescription> */}
+          <div className="flex w-full flex-col gap-0.5">
+            <CardTitle>{title}</CardTitle>
+            {subtitle ? (
+              <p className="truncate text-[10px] font-normal text-muted">
+                {subtitle}
+              </p>
+            ) : null}
+          </div>
         </CardHeader>
       </Link>
 

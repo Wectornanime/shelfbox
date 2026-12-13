@@ -13,6 +13,7 @@ export { default as ExpandIcon } from "./ExpandIcon";
 export {
   ArrowLeftIcon as BackIcon,
   ArrowUpDownIcon as OrderIcon,
+  Bookmark as WishlistIcon,
   ListSortAscendingIcon,
   ListSortDescendingIcon,
   CheckCircleIcon,

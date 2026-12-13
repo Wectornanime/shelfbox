@@ -36,6 +36,11 @@ export const siteConfig = {
       href: "/gallery",
       icon: "gallery",
     },
+    {
+      label: "Desejos",
+      href: "/wishlist",
+      icon: "wishlist",
+    },
   ],
   links: {
     github: "https://github.com/heroui-inc/heroui",
