@@ -27,10 +27,10 @@ function createTag(overrides: Partial<Tag> = {}): Tag {
 }
 
 describe("DexieCollectionRepository", () => {
-  let repository: DexieCollectionRepository;
+  let sut: DexieCollectionRepository;
 
   beforeEach(async () => {
-    repository = new DexieCollectionRepository();
+    sut = new DexieCollectionRepository();
 
     await dexieDatabase.collections.clear();
     await dexieDatabase.tags.clear();
@@ -39,7 +39,7 @@ describe("DexieCollectionRepository", () => {
   it("should create a collection", async () => {
     const collection = createCollection();
 
-    await repository.create(collection);
+    await sut.create(collection);
 
     const result = await dexieDatabase.collections.get(collection.id);
 
@@ -60,7 +60,7 @@ describe("DexieCollectionRepository", () => {
 
     await dexieDatabase.collections.bulkAdd([oldest, newest]);
 
-    const result = await repository.findAll();
+    const result = await sut.findAll();
 
     expect(result).toEqual([newest, oldest]);
   });
@@ -70,13 +70,13 @@ describe("DexieCollectionRepository", () => {
 
     await dexieDatabase.collections.add(collection);
 
-    const result = await repository.findById("collection-1");
+    const result = await sut.findById("collection-1");
 
     expect(result).toEqual(collection);
   });
 
   it("should return null when collection is not found by id", async () => {
-    const result = await repository.findById("non-existent-id");
+    const result = await sut.findById("non-existent-id");
 
     expect(result).toBeNull();
   });
@@ -92,7 +92,7 @@ describe("DexieCollectionRepository", () => {
       updatedAt: new Date("2026-01-03T00:00:00.000Z"),
     };
 
-    await repository.update(updatedCollection);
+    await sut.update(updatedCollection);
 
     const result = await dexieDatabase.collections.get("collection-1");
 
@@ -104,7 +104,7 @@ describe("DexieCollectionRepository", () => {
 
     await dexieDatabase.collections.add(collection);
 
-    await repository.delete("collection-1");
+    await sut.delete("collection-1");
 
     const result = await dexieDatabase.collections.get("collection-1");
 
@@ -127,7 +127,7 @@ describe("DexieCollectionRepository", () => {
 
     await dexieDatabase.collections.bulkAdd(collections);
 
-    const result = await repository.findAll({ term: "colecao" });
+    const result = await sut.findAll({ term: "colecao" });
 
     expect(result).toEqual([collections[0]]);
   });
@@ -148,7 +148,7 @@ describe("DexieCollectionRepository", () => {
 
     await dexieDatabase.collections.bulkAdd(collections);
 
-    const result = await repository.findAll({ term: "ESCALA" });
+    const result = await sut.findAll({ term: "ESCALA" });
 
     expect(result).toEqual([collections[1]]);
   });
@@ -178,7 +178,7 @@ describe("DexieCollectionRepository", () => {
 
     await dexieDatabase.collections.bulkAdd(collections);
 
-    const result = await repository.findAll({ term: "CLASSICOS" });
+    const result = await sut.findAll({ term: "CLASSICOS" });
 
     expect(result).toEqual([collections[1]]);
   });
@@ -199,7 +199,7 @@ describe("DexieCollectionRepository", () => {
 
     await dexieDatabase.collections.bulkAdd(collections);
 
-    const result = await repository.findAll({ term: "   " });
+    const result = await sut.findAll({ term: "   " });
 
     expect(result).toEqual([collections[1], collections[0]]);
   });
@@ -207,7 +207,7 @@ describe("DexieCollectionRepository", () => {
   it("should return an empty array when no collection matches the term", async () => {
     await dexieDatabase.collections.add(createCollection());
 
-    const result = await repository.findAll({ term: "ferrari" });
+    const result = await sut.findAll({ term: "ferrari" });
 
     expect(result).toEqual([]);
   });
@@ -221,7 +221,7 @@ describe("DexieCollectionRepository", () => {
 
     await dexieDatabase.collections.bulkAdd(collections);
 
-    const result = await repository.findAll({
+    const result = await sut.findAll({
       sortBy: "name",
       sortDirection: "asc",
     });
@@ -251,7 +251,7 @@ describe("DexieCollectionRepository", () => {
 
     await dexieDatabase.collections.bulkAdd(collections);
 
-    const result = await repository.findAll({ offset: 1, limit: 2 });
+    const result = await sut.findAll({ offset: 1, limit: 2 });
 
     expect(result).toEqual([collections[2], collections[1]]);
   });

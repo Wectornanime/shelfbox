@@ -34,10 +34,10 @@ function createTag(overrides: Partial<Tag> = {}): Tag {
 }
 
 describe("DexieMiniatureRepository", () => {
-  let repository: DexieMiniatureRepository;
+  let sut: DexieMiniatureRepository;
 
   beforeEach(async () => {
-    repository = new DexieMiniatureRepository();
+    sut = new DexieMiniatureRepository();
 
     await dexieDatabase.miniatures.clear();
     await dexieDatabase.tags.clear();
@@ -46,7 +46,7 @@ describe("DexieMiniatureRepository", () => {
   it("should create a miniature", async () => {
     const miniature = createMiniature();
 
-    await repository.create(miniature);
+    await sut.create(miniature);
 
     const result = await dexieDatabase.miniatures.get(miniature.id);
 
@@ -66,7 +66,7 @@ describe("DexieMiniatureRepository", () => {
 
     await dexieDatabase.miniatures.bulkAdd(miniatures);
 
-    const result = await repository.findAll();
+    const result = await sut.findAll();
 
     expect(result).toEqual(miniatures);
   });
@@ -76,13 +76,13 @@ describe("DexieMiniatureRepository", () => {
 
     await dexieDatabase.miniatures.add(miniature);
 
-    const result = await repository.findById("miniature-1");
+    const result = await sut.findById("miniature-1");
 
     expect(result).toEqual(miniature);
   });
 
   it("should return null when miniature is not found by id", async () => {
-    const result = await repository.findById("non-existent-id");
+    const result = await sut.findById("non-existent-id");
 
     expect(result).toBeNull();
   });
@@ -99,7 +99,7 @@ describe("DexieMiniatureRepository", () => {
       updatedAt: new Date("2026-01-02T00:00:00.000Z"),
     };
 
-    await repository.update(updatedMiniature);
+    await sut.update(updatedMiniature);
 
     const result = await dexieDatabase.miniatures.get("miniature-1");
 
@@ -111,7 +111,7 @@ describe("DexieMiniatureRepository", () => {
 
     await dexieDatabase.miniatures.add(miniature);
 
-    await repository.delete("miniature-1");
+    await sut.delete("miniature-1");
 
     const result = await dexieDatabase.miniatures.get("miniature-1");
 
@@ -140,7 +140,7 @@ describe("DexieMiniatureRepository", () => {
 
     await dexieDatabase.miniatures.bulkAdd(miniatures);
 
-    const result = await repository.findByCollectionId("collection-1");
+    const result = await sut.findByCollectionId("collection-1");
 
     expect(result).toEqual([miniatures[1], miniatures[0]]);
   });
@@ -148,9 +148,7 @@ describe("DexieMiniatureRepository", () => {
   it("should return an empty array when no miniatures match collection id", async () => {
     await dexieDatabase.miniatures.add(createMiniature());
 
-    const result = await repository.findByCollectionId(
-      "non-existent-collection",
-    );
+    const result = await sut.findByCollectionId("non-existent-collection");
 
     expect(result).toEqual([]);
   });
@@ -169,7 +167,7 @@ describe("DexieMiniatureRepository", () => {
 
     await dexieDatabase.miniatures.bulkAdd([citroen, porsche]);
 
-    const result = await repository.findByCollectionId("collection-1", {
+    const result = await sut.findByCollectionId("collection-1", {
       term: "CITROEN",
     });
 
@@ -188,7 +186,7 @@ describe("DexieMiniatureRepository", () => {
 
     await dexieDatabase.miniatures.bulkAdd([hotWheels, maisto]);
 
-    const result = await repository.findByCollectionId("collection-1", {
+    const result = await sut.findByCollectionId("collection-1", {
       term: "MAISTO",
     });
 
@@ -220,7 +218,7 @@ describe("DexieMiniatureRepository", () => {
 
     await dexieDatabase.miniatures.bulkAdd([skyline, supra]);
 
-    const result = await repository.findByCollectionId("collection-1", {
+    const result = await sut.findByCollectionId("collection-1", {
       term: "CLASSICOS",
     });
 
@@ -237,10 +235,10 @@ describe("DexieMiniatureRepository", () => {
       }),
     );
 
-    const byDescription = await repository.findByCollectionId("collection-1", {
+    const byDescription = await sut.findByCollectionId("collection-1", {
       term: "japones",
     });
-    const byScale = await repository.findByCollectionId("collection-1", {
+    const byScale = await sut.findByCollectionId("collection-1", {
       term: "1:64",
     });
 
@@ -260,7 +258,7 @@ describe("DexieMiniatureRepository", () => {
 
     await dexieDatabase.miniatures.bulkAdd([oldest, newest]);
 
-    const result = await repository.findByCollectionId("collection-1", {
+    const result = await sut.findByCollectionId("collection-1", {
       term: "  ",
     });
 
@@ -270,7 +268,7 @@ describe("DexieMiniatureRepository", () => {
   it("should return an empty array when no miniature matches the term", async () => {
     await dexieDatabase.miniatures.add(createMiniature());
 
-    const result = await repository.findByCollectionId("collection-1", {
+    const result = await sut.findByCollectionId("collection-1", {
       term: "ferrari",
     });
 
@@ -296,7 +294,7 @@ describe("DexieMiniatureRepository", () => {
       miniGt,
     ]);
 
-    const result = await repository.findByCollectionId("collection-1", {
+    const result = await sut.findByCollectionId("collection-1", {
       filters: { brands: ["Hot Wheels", "Maisto"] },
     });
 
@@ -329,7 +327,7 @@ describe("DexieMiniatureRepository", () => {
 
     await dexieDatabase.miniatures.bulkAdd([first, second, third]);
 
-    const byScaleQuantityAndFavorite = await repository.findByCollectionId(
+    const byScaleQuantityAndFavorite = await sut.findByCollectionId(
       "collection-1",
       {
         filters: {
@@ -340,15 +338,12 @@ describe("DexieMiniatureRepository", () => {
         },
       },
     );
-    const byBrandAndQuantity = await repository.findByCollectionId(
-      "collection-1",
-      {
-        filters: {
-          brands: ["Hot Wheels"],
-          quantities: [1],
-        },
+    const byBrandAndQuantity = await sut.findByCollectionId("collection-1", {
+      filters: {
+        brands: ["Hot Wheels"],
+        quantities: [1],
       },
-    );
+    });
 
     expect(byScaleQuantityAndFavorite).toEqual([third]);
     expect(byBrandAndQuantity).toEqual([first]);
@@ -366,7 +361,7 @@ describe("DexieMiniatureRepository", () => {
 
     await dexieDatabase.miniatures.bulkAdd([acquired, pending]);
 
-    const result = await repository.findByCollectionId("collection-1", {
+    const result = await sut.findByCollectionId("collection-1", {
       filters: { acquired: [false] },
     });
 
@@ -387,7 +382,7 @@ describe("DexieMiniatureRepository", () => {
 
     await dexieDatabase.miniatures.bulkAdd([hotWheels, maisto]);
 
-    const result = await repository.findByCollectionId("collection-1", {
+    const result = await sut.findByCollectionId("collection-1", {
       term: "nissan",
       filters: { brands: ["Maisto"] },
     });
@@ -421,7 +416,7 @@ describe("DexieMiniatureRepository", () => {
 
     await dexieDatabase.miniatures.bulkAdd(miniatures);
 
-    const result = await repository.findByCollectionId("collection-1", {
+    const result = await sut.findByCollectionId("collection-1", {
       filters: { brands: ["Hot Wheels"] },
       offset: 1,
       limit: 2,
@@ -469,7 +464,7 @@ describe("DexieMiniatureRepository", () => {
 
     await dexieDatabase.miniatures.bulkAdd(miniatures);
 
-    const result = await repository.findFilterOptions("collection-1");
+    const result = await sut.findFilterOptions("collection-1");
 
     expect(result).toEqual({
       brands: ["Hot Wheels", "Maisto"],
@@ -481,7 +476,7 @@ describe("DexieMiniatureRepository", () => {
   });
 
   it("should return empty filter options when the collection has no miniatures", async () => {
-    const result = await repository.findFilterOptions("empty-collection");
+    const result = await sut.findFilterOptions("empty-collection");
 
     expect(result).toEqual({
       brands: [],

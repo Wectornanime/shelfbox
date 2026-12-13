@@ -6,7 +6,7 @@ export default function MobileLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative flex min-h-screen flex-col gap-4 p-5 pb-28">
+    <div className="relative flex min-h-screen flex-col gap-4 p-5 pb-24">
       {children}
       <MobileNavbar />
     </div>

@@ -9,8 +9,8 @@ import MiniatureFilterPanel from "@/ui/components/miniatureFilterPanel";
 import PageHeader from "@/ui/components/pageHeader";
 import SortSelect from "@/ui/components/sortSelect";
 import { BackIcon, GalleryIcon, InfoIcon, PlusCircleIcon } from "@/ui/icons";
-import useMiniaturesByCollection from "@/ui/hooks/miniatures/useMiniaturesByCollection";
-import useMiniatureFilterOptions from "@/ui/hooks/miniatures/useMiniatureFilterOptions";
+import useListMiniaturesByCollection from "@/ui/hooks/miniatures/useListMiniaturesByCollection";
+import useGetMiniatureFilterOptions from "@/ui/hooks/miniatures/useGetMiniatureFilterOptions";
 import useUpdateMiniature from "@/ui/hooks/miniatures/useUpdateMiniature";
 import useDebouncedValue from "@/ui/hooks/useDebouncedValue";
 import {
@@ -40,7 +40,7 @@ export default function ListMiniaturesByCollectionIdPage() {
   const isSearching = debouncedTerm.trim().length > 0;
   const activeFilterCount = countActiveMiniatureFilters(filters);
   const hasFilters = activeFilterCount > 0;
-  const { miniatures, loading, error, reload } = useMiniaturesByCollection(
+  const { miniatures, loading, error, reload } = useListMiniaturesByCollection(
     collectionId,
     {
       term: debouncedTerm,
@@ -53,7 +53,7 @@ export default function ListMiniaturesByCollectionIdPage() {
     options: filterOptions,
     loading: filterOptionsLoading,
     reload: reloadFilterOptions,
-  } = useMiniatureFilterOptions(collectionId);
+  } = useGetMiniatureFilterOptions(collectionId);
   const { updateMiniature } = useUpdateMiniature();
 
   async function updateMiniatureFields(

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { listGalleryCase } from "@/app/composition/gallery";
 import { GalleryEntry } from "@/domain/models/gallery.model";
 
-export default function useGallery(collectionId?: string) {
+export default function useListGallery(collectionId?: string) {
   const [entries, setEntries] = useState<GalleryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

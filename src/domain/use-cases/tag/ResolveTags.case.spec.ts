@@ -16,7 +16,7 @@ function createTag(overrides: Partial<Tag> = {}): Tag {
 
 describe("ResolveTagsCase", () => {
   let tagRepository: jest.Mocked<TagRepository>;
-  let useCase: ResolveTagsCase;
+  let sut: ResolveTagsCase;
 
   beforeEach(() => {
     tagRepository = {
@@ -27,11 +27,11 @@ describe("ResolveTagsCase", () => {
 
     tagRepository.findByNormalizedName.mockResolvedValue(null);
 
-    useCase = new ResolveTagsCase(tagRepository);
+    sut = new ResolveTagsCase(tagRepository);
   });
 
   it("should return an empty list and not persist anything for blank names", async () => {
-    await expect(useCase.execute(["", "   "])).resolves.toEqual([]);
+    await expect(sut.execute(["", "   "])).resolves.toEqual([]);
 
     expect(tagRepository.findByNormalizedName).not.toHaveBeenCalled();
     expect(tagRepository.create).not.toHaveBeenCalled();
@@ -42,7 +42,7 @@ describe("ResolveTagsCase", () => {
 
     tagRepository.findByNormalizedName.mockResolvedValue(tag);
 
-    await expect(useCase.execute(["Hot Wheels"])).resolves.toEqual([tag.id]);
+    await expect(sut.execute(["Hot Wheels"])).resolves.toEqual([tag.id]);
 
     expect(tagRepository.findByNormalizedName).toHaveBeenCalledWith(
       "hot wheels",
@@ -51,7 +51,7 @@ describe("ResolveTagsCase", () => {
   });
 
   it("should create missing tags with a sanitized name and normalized name", async () => {
-    const result = await useCase.execute(["  Hot   Wheels "]);
+    const result = await sut.execute(["  Hot   Wheels "]);
 
     expect(result).toEqual([expect.any(String)]);
     expect(tagRepository.create).toHaveBeenCalledWith({
@@ -64,7 +64,7 @@ describe("ResolveTagsCase", () => {
   });
 
   it("should create each missing tag and return the ids in order", async () => {
-    const result = await useCase.execute(["Hot Wheels", "1:64"]);
+    const result = await sut.execute(["Hot Wheels", "1:64"]);
 
     expect(result).toHaveLength(2);
     expect(tagRepository.create).toHaveBeenNthCalledWith(
@@ -81,7 +81,7 @@ describe("ResolveTagsCase", () => {
   });
 
   it("should resolve duplicated names only once", async () => {
-    const result = await useCase.execute([
+    const result = await sut.execute([
       "Coleção",
       "colecao",
       "COLECAO",
@@ -107,7 +107,7 @@ describe("ResolveTagsCase", () => {
       .mockResolvedValueOnce(existingTag);
     tagRepository.create.mockRejectedValueOnce(constraintError);
 
-    await expect(useCase.execute(["Hot Wheels"])).resolves.toEqual([
+    await expect(sut.execute(["Hot Wheels"])).resolves.toEqual([
       existingTag.id,
     ]);
 
@@ -122,7 +122,7 @@ describe("ResolveTagsCase", () => {
 
     tagRepository.create.mockRejectedValueOnce(constraintError);
 
-    await expect(useCase.execute(["Hot Wheels"])).rejects.toBe(constraintError);
+    await expect(sut.execute(["Hot Wheels"])).rejects.toBe(constraintError);
   });
 
   it("should rethrow unexpected persistence errors", async () => {
@@ -130,6 +130,6 @@ describe("ResolveTagsCase", () => {
 
     tagRepository.create.mockRejectedValueOnce(error);
 
-    await expect(useCase.execute(["Hot Wheels"])).rejects.toBe(error);
+    await expect(sut.execute(["Hot Wheels"])).rejects.toBe(error);
   });
 });

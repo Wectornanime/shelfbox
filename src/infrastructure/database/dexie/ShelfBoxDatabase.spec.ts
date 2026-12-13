@@ -4,15 +4,15 @@ import { DATABASE_NAME, DATABASE_SCHEMA_V2, DATABASE_VERSION } from "./schema";
 import ShelfBoxDatabase from "./ShelfBoxDatabase";
 
 describe("ShelfBoxDatabase", () => {
-  let database: ShelfBoxDatabase | undefined;
+  let sut: ShelfBoxDatabase | undefined;
 
   beforeEach(async () => {
     await Dexie.delete(DATABASE_NAME);
   });
 
   afterEach(async () => {
-    database?.close();
-    database = undefined;
+    sut?.close();
+    sut = undefined;
 
     await Dexie.delete(DATABASE_NAME);
   });
@@ -49,14 +49,14 @@ describe("ShelfBoxDatabase", () => {
 
     legacyDatabase.close();
 
-    database = new ShelfBoxDatabase();
+    sut = new ShelfBoxDatabase();
 
-    await database.open();
+    await sut.open();
 
-    const collection = await database.collections.get("collection-1");
-    const miniature = await database.miniatures.get("miniature-1");
+    const collection = await sut.collections.get("collection-1");
+    const miniature = await sut.miniatures.get("miniature-1");
 
-    expect(database.verno).toBe(DATABASE_VERSION);
+    expect(sut.verno).toBe(DATABASE_VERSION);
     expect(collection).toMatchObject({
       id: "collection-1",
       name: "Hot Wheels",
@@ -69,11 +69,11 @@ describe("ShelfBoxDatabase", () => {
   });
 
   it("should create the tags table at version 3", async () => {
-    database = new ShelfBoxDatabase();
+    sut = new ShelfBoxDatabase();
 
-    await database.open();
+    await sut.open();
 
-    expect(database.tags).toBeDefined();
-    await expect(database.tags.count()).resolves.toBe(0);
+    expect(sut.tags).toBeDefined();
+    await expect(sut.tags.count()).resolves.toBe(0);
   });
 });

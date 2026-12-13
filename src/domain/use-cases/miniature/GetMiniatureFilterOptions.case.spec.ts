@@ -8,7 +8,7 @@ import MiniatureRepository from "@/domain/repositories/miniature.repository";
 describe("GetMiniatureFilterOptionsCase", () => {
   let miniatureRepository: jest.Mocked<MiniatureRepository>;
   let collectionRepository: jest.Mocked<CollectionRepository>;
-  let useCase: GetMiniatureFilterOptionsCase;
+  let sut: GetMiniatureFilterOptionsCase;
   let validCollection: Collection;
   let options: MiniatureFilterOptions;
 
@@ -31,7 +31,7 @@ describe("GetMiniatureFilterOptionsCase", () => {
       delete: jest.fn(),
     };
 
-    useCase = new GetMiniatureFilterOptionsCase(
+    sut = new GetMiniatureFilterOptionsCase(
       miniatureRepository,
       collectionRepository,
     );
@@ -54,9 +54,9 @@ describe("GetMiniatureFilterOptionsCase", () => {
   });
 
   it("should reject when the collectionId is missing", async () => {
-    const sut = useCase.execute("");
+    const result = sut.execute("");
 
-    await expect(sut).rejects.toThrow(
+    await expect(result).rejects.toThrow(
       "The miniature collectionId is required.",
     );
 
@@ -65,9 +65,9 @@ describe("GetMiniatureFilterOptionsCase", () => {
   });
 
   it("should reject when the collectionId is only whitespace", async () => {
-    const sut = useCase.execute(" ");
+    const result = sut.execute(" ");
 
-    await expect(sut).rejects.toThrow(
+    await expect(result).rejects.toThrow(
       "The miniature collectionId is required.",
     );
 
@@ -78,9 +78,9 @@ describe("GetMiniatureFilterOptionsCase", () => {
   it("should reject when the collection does not exist", async () => {
     collectionRepository.findById.mockResolvedValue(null);
 
-    const sut = useCase.execute("invalid-value");
+    const result = sut.execute("invalid-value");
 
-    await expect(sut).rejects.toThrow("Collection not found.");
+    await expect(result).rejects.toThrow("Collection not found.");
 
     expect(collectionRepository.findById).toHaveBeenCalledWith("invalid-value");
     expect(miniatureRepository.findFilterOptions).not.toHaveBeenCalled();
@@ -90,7 +90,7 @@ describe("GetMiniatureFilterOptionsCase", () => {
     collectionRepository.findById.mockResolvedValue(validCollection);
     miniatureRepository.findFilterOptions.mockResolvedValue(options);
 
-    const result = await useCase.execute("collection-1");
+    const result = await sut.execute("collection-1");
 
     expect(collectionRepository.findById).toHaveBeenCalledWith("collection-1");
     expect(miniatureRepository.findFilterOptions).toHaveBeenCalledWith(

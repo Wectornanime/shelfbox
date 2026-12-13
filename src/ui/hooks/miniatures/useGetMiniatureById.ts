@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { getMiniatureByIdCase } from "@/app/composition/miniature";
 import Miniature from "@/domain/entities/Miniature";
 
-export default function useMiniature(miniatureId: string | undefined) {
+export default function useGetMiniatureById(miniatureId: string | undefined) {
   const [miniature, setMiniature] = useState<Miniature | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

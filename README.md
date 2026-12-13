@@ -12,7 +12,9 @@
 
 > Organize, catalogue e acompanhe sua coleção de miniaturas, mesmo sem conexão com a internet.
 
-ShelfBox é uma Progressive Web App (PWA) desenvolvida para organizar coleções pessoais. A primeira versão é focada em miniaturas, mas a arquitetura foi pensada para suportar outros tipos de coleções, como livros, discos, jogos e muito mais.
+ShelfBox é uma Progressive Web App (PWA) desenvolvida para organizar coleções pessoais. A primeira versão é focada em miniaturas, mas a arquitetura foi pensada para suportar outros tipos de coleções, como livros, discos e jogos.
+
+Os dados são salvos localmente no navegador com IndexedDB. Não há conta, backend nem sincronização nesta versão.
 
 ## 💡 Sobre o projeto
 
@@ -29,13 +31,20 @@ Além de ser uma aplicação para gerenciamento de coleções, o projeto busca e
 
 ## ✨ Funcionalidades
 
-- 📦 Cadastro de miniaturas
-- 🗂️ Organização por coleções
-- 📷 Imagens das miniaturas
+- 📦 Cadastro, edição, listagem e exclusão de coleções
+- 🧸 Cadastro, edição, listagem e exclusão de miniaturas
+- 🖼️ Álbum com múltiplas imagens por miniatura
+- 🔍 Pesquisa de coleções e miniaturas, incluindo tags
+- ↕️ Ordenação por nome, data e campos das miniaturas
+- 🎛️ Filtros por marca, escala, quantidade, favorito e adquirido
+- ❤️ Favoritos e controle de itens adquiridos
+- 🏷️ Tags reutilizáveis em coleções e miniaturas
+- 🖼️ Galeria global e por coleção, com visualização plana ou agrupada
+- 🔎 Lightbox com zoom por roda, pinça, arrasto, duplo clique e controles
+- ⭐ Lista de desejos com miniaturas não adquiridas e filtro por coleção
 - 📱 Instalação como aplicativo (PWA)
-- 🌐 Funcionamento offline
-- 🔍 Pesquisa e filtros *(planejado)*
-- ❤️ Favoritos *(planejado)*
+- 🌐 Funcionamento offline após o carregamento dos assets
+- 🔄 Aviso e atualização quando uma nova versão estiver disponível
 
 > 🚧 Projeto em desenvolvimento — ainda não está pronto para uso em produção.
 
@@ -46,14 +55,17 @@ Além de ser uma aplicação para gerenciamento de coleções, o projeto busca e
 ### Front-end
 
 - React
+- React Router
 - Vite
 - TypeScript
 - HeroUI
 - Tailwind CSS
+- lucide-react
 
 ### Persistência
 
 - Dexie (IndexedDB)
+- Camada de `ImageService` para armazenamento de imagens
 
 ### Qualidade e infraestrutura
 
@@ -62,11 +74,7 @@ Além de ser uma aplicação para gerenciamento de coleções, o projeto busca e
 - Husky + lint-staged + git-commit-msg-linter
 - Semantic Release + conventional-changelog
 - GitHub Actions (CI, release e deploy)
-
-<!-- ### Futuro
-
-- Sincronização com Supabase
-- Backup na nuvem -->
+- Node.js `24.18.0`
 
 ---
 
@@ -74,11 +82,11 @@ Além de ser uma aplicação para gerenciamento de coleções, o projeto busca e
 
 ```text
 src/
-├── app/
-├── domain/
-├── infrastructure/
-├── styles/
-└── ui/
+├── app/              # bootstrap, providers, rotas e composição
+├── domain/           # entidades, modelos, contratos, casos de uso e serviços
+├── infrastructure/   # Dexie/IndexedDB e implementações de repositório
+├── styles/           # CSS global e configuração do Tailwind
+└── ui/               # pages, components, layouts, hooks, icons e utils
 ```
 
 Consulte o arquivo [`ARCHITECTURE.md`](./docs/ARCHITECTURE.md) para mais detalhes.
@@ -86,6 +94,11 @@ Consulte o arquivo [`ARCHITECTURE.md`](./docs/ARCHITECTURE.md) para mais detalhe
 ---
 
 ## 🛠️ Executando o projeto
+
+### Requisitos
+
+- Node.js `24.18.0`
+- npm
 
 ### Instalar dependências
 
@@ -98,6 +111,8 @@ npm install
 ```bash
 npm run dev
 ```
+
+Opcionalmente, copie `.env.example` para `.env` e ajuste `VITE_APP_ENV`. Com `VITE_APP_ENV=dev`, o PWA usa o nome e o id de desenvolvimento (`ShelfBox Dev`).
 
 ### Seed de desenvolvimento
 
@@ -113,30 +128,20 @@ await shelfboxDev.reset();  // limpa e preenche novamente
 shelfboxDev.help();         // lista os comandos disponíveis
 ```
 
-### Build
+### Scripts
 
-```bash
-npm run build
-```
-
-### Testes
-
-```bash
-npm test
-```
-
-### Lint e typecheck
-
-```bash
-npm run lint
-npm run typecheck
-```
-
-### Cobertura
-
-```bash
-npm run test:coverage
-```
+| Comando | Descrição |
+| ------- | --------- |
+| `npm run dev` | Inicia o servidor de desenvolvimento do Vite |
+| `npm run build` | Executa o TypeScript e gera o build de produção |
+| `npm run preview` | Visualiza localmente o build de produção |
+| `npm start` | Serve o build com `serve` na porta definida por `PORT` |
+| `npm test` | Executa os testes com Jest |
+| `npm run test:coverage` | Executa os testes com cobertura |
+| `npm run lint` | Executa o ESLint |
+| `npm run lint:fix` | Executa o ESLint com correções automáticas |
+| `npm run typecheck` | Verifica os tipos com TypeScript |
+| `npm run release:next` | Calcula a próxima versão de desenvolvimento (usado no fluxo de release) |
 
 ---
 
@@ -161,33 +166,39 @@ Consulte [`CONTRIBUTING.md`](./CONTRIBUTING.md) para o fluxo de desenvolvimento,
 
 ## 📋 Roadmap
 
-### Bootstrap
+### Base
 
-- [x] React + Vite
+- [x] React + Vite + TypeScript
 - [x] HeroUI
 - [x] Tailwind CSS
 - [x] Estrutura da arquitetura
 - [x] PWA
 - [x] Dexie
+- [x] Seed de desenvolvimento
 
 ### MVP
 
-- [x] Cadastro de miniaturas
-- [x] Listagem
-- [ ] Pesquisa
-- [ ] Favoritos
-- [x] Imagens
+- [x] CRUD de coleções
+- [x] CRUD de miniaturas
+- [x] Álbum de imagens
+- [x] Pesquisa
+- [x] Ordenação e filtros
+- [x] Favoritos e itens adquiridos
+- [x] Tags
+- [x] Galeria global e por coleção
+- [x] Lista de desejos
+- [x] Aviso de atualização do PWA
 
 ### Futuro
 
-- [ ] Múltiplas coleções
-- [ ] Backup
-- [ ] Sincronização
+- [ ] Backup e exportação de dados
+- [ ] Sincronização em nuvem
 - [ ] Suporte a múltiplos tipos de coleção
 
 ### Infraestrutura
 
 - [x] Persistência local com Dexie
+- [x] CI, release e deploy automatizados
 - [ ] Sincronização opcional com Supabase
 
 ---

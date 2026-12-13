@@ -4,7 +4,7 @@ import { createMiniatureCase } from "@/app/composition/miniature";
 import { imageService } from "@/app/composition/imageService";
 import Image from "@/domain/value-objects/Image";
 
-export default function useMiniatures() {
+export default function useCreateMiniature() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

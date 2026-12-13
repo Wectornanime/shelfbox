@@ -5,8 +5,8 @@ import { Chip, toast } from "@heroui/react";
 import PageHeader from "@/ui/components/pageHeader";
 import Fab from "@/ui/components/fab";
 import { BackIcon, EditIcon } from "@/ui/icons";
-import useCollection from "@/ui/hooks/collections/useCollection";
-import useTags from "@/ui/hooks/tags/useTags";
+import useGetCollectionById from "@/ui/hooks/collections/useGetCollectionById";
+import useListTags from "@/ui/hooks/tags/useListTags";
 import ShelfBoxImage from "@/ui/components/shelfBoxImage";
 
 export default function CollectionDetailsPage() {
@@ -14,8 +14,8 @@ export default function CollectionDetailsPage() {
   const { collectionId } = useParams<{
     collectionId: string;
   }>();
-  const { collection, loading, error } = useCollection(collectionId);
-  const { tags: tagOptions } = useTags();
+  const { collection, loading, error } = useGetCollectionById(collectionId);
+  const { tags: tagOptions } = useListTags();
 
   const collectionTags = collection
     ? collection.tagIds

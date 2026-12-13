@@ -7,7 +7,7 @@ import GalleryGrid from "@/ui/components/galleryGrid";
 import ImageLightbox, { LightboxImage } from "@/ui/components/imageLightbox";
 import Loading from "@/ui/components/loading";
 import PageHeader from "@/ui/components/pageHeader";
-import useGallery from "@/ui/hooks/gallery/useGallery";
+import useListGallery from "@/ui/hooks/gallery/useListGallery";
 import { BackIcon } from "@/ui/icons";
 
 type GalleryView = "all" | "grouped";
@@ -25,7 +25,7 @@ interface LightboxState {
 
 export default function GalleryPage() {
   const { collectionId } = useParams<{ collectionId: string }>();
-  const { entries, loading, error } = useGallery(collectionId);
+  const { entries, loading, error } = useListGallery(collectionId);
   const [view, setView] = useState<GalleryView>("all");
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
 

@@ -4,7 +4,7 @@ import CollectionRepository from "@/domain/repositories/collection.repository";
 
 describe("GetCollectionByIdCase", () => {
   let collectionRepository: jest.Mocked<CollectionRepository>;
-  let useCase: GetCollectionByIdCase;
+  let sut: GetCollectionByIdCase;
 
   beforeEach(() => {
     collectionRepository = {
@@ -15,21 +15,21 @@ describe("GetCollectionByIdCase", () => {
       delete: jest.fn(),
     };
 
-    useCase = new GetCollectionByIdCase(collectionRepository);
+    sut = new GetCollectionByIdCase(collectionRepository);
   });
 
   it("should reject when the id is missing", async () => {
-    const sut = useCase.execute("");
+    const result = sut.execute("");
 
-    await expect(sut).rejects.toThrow("The collection id is required.");
+    await expect(result).rejects.toThrow("The collection id is required.");
 
     expect(collectionRepository.findById).not.toHaveBeenCalled();
   });
 
   it("should reject when the id contains only whitespace", async () => {
-    const sut = useCase.execute(" ");
+    const result = sut.execute(" ");
 
-    await expect(sut).rejects.toThrow("The collection id is required.");
+    await expect(result).rejects.toThrow("The collection id is required.");
 
     expect(collectionRepository.findById).not.toHaveBeenCalled();
   });
@@ -39,7 +39,7 @@ describe("GetCollectionByIdCase", () => {
 
     collectionRepository.findById.mockResolvedValue(null);
 
-    const result = await useCase.execute(collectionId);
+    const result = await sut.execute(collectionId);
 
     expect(collectionRepository.findById).toHaveBeenCalledWith(collectionId);
     expect(result).toBeNull();
@@ -58,7 +58,7 @@ describe("GetCollectionByIdCase", () => {
 
     collectionRepository.findById.mockResolvedValue(collection);
 
-    const result = await useCase.execute(collectionId);
+    const result = await sut.execute(collectionId);
 
     expect(collectionRepository.findById).toHaveBeenCalledWith(collectionId);
     expect(result).toEqual(collection);

@@ -10,10 +10,10 @@ import Loading from "@/ui/components/loading";
 import MiniatureCard from "@/ui/components/miniatureCard";
 import PageHeader from "@/ui/components/pageHeader";
 import useUpdateMiniature from "@/ui/hooks/miniatures/useUpdateMiniature";
-import useWishlist from "@/ui/hooks/wishlist/useWishlist";
+import useListWishlist from "@/ui/hooks/wishlist/useListWishlist";
 
 export default function WishlistPage() {
-  const { items, loading, error, reload } = useWishlist();
+  const { items, loading, error, reload } = useListWishlist();
   const { updateMiniature } = useUpdateMiniature();
   const [selectedCollectionId, setSelectedCollectionId] = useState<string>();
 

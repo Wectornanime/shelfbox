@@ -18,10 +18,10 @@ import TagInput from "@/ui/components/tagInput";
 import UserDialogConfirm from "@/ui/components/userDialogConfirm";
 import { BackIcon, SaveIcon, TrashIcon } from "@/ui/icons";
 import useAlbumDraft from "@/ui/hooks/miniatures/useAlbumDraft";
-import useMiniature from "@/ui/hooks/miniatures/useMiniature";
+import useGetMiniatureById from "@/ui/hooks/miniatures/useGetMiniatureById";
 import useDeleteMiniature from "@/ui/hooks/miniatures/useDeleteMiniature";
 import useUpdateMiniature from "@/ui/hooks/miniatures/useUpdateMiniature";
-import useTags from "@/ui/hooks/tags/useTags";
+import useListTags from "@/ui/hooks/tags/useListTags";
 import {
   formatDateInputValue,
   parseDateInputValue,
@@ -41,7 +41,7 @@ export default function MiniatureEditPage() {
     miniature,
     loading: miniatureLoading,
     error: miniatureError,
-  } = useMiniature(miniatureId);
+  } = useGetMiniatureById(miniatureId);
 
   const {
     updateMiniature,
@@ -55,7 +55,7 @@ export default function MiniatureEditPage() {
     error: deleteError,
   } = useDeleteMiniature();
 
-  const { tags: tagOptions, loading: tagsLoading } = useTags();
+  const { tags: tagOptions, loading: tagsLoading } = useListTags();
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");

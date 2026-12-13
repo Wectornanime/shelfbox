@@ -45,7 +45,7 @@ function createMiniature(overrides: Partial<Miniature> = {}): Miniature {
 describe("ListWishlistCase", () => {
   let miniatureRepository: jest.Mocked<MiniatureRepository>;
   let collectionRepository: jest.Mocked<CollectionRepository>;
-  let useCase: ListWishlistCase;
+  let sut: ListWishlistCase;
 
   beforeEach(() => {
     miniatureRepository = {
@@ -66,7 +66,7 @@ describe("ListWishlistCase", () => {
       delete: jest.fn(),
     };
 
-    useCase = new ListWishlistCase(miniatureRepository, collectionRepository);
+    sut = new ListWishlistCase(miniatureRepository, collectionRepository);
   });
 
   it("should return only non-acquired miniatures ordered by newest first", async () => {
@@ -108,7 +108,7 @@ describe("ListWishlistCase", () => {
       }),
     ]);
 
-    const result = await useCase.execute();
+    const result = await sut.execute();
 
     expect(miniatureRepository.findAll).toHaveBeenCalledTimes(1);
     expect(collectionRepository.findAll).toHaveBeenCalledTimes(1);
@@ -165,7 +165,7 @@ describe("ListWishlistCase", () => {
       createMiniature({ id: "miniature-2", acquired: true }),
     ]);
 
-    const result = await useCase.execute();
+    const result = await sut.execute();
 
     expect(result).toEqual([]);
   });
@@ -179,7 +179,7 @@ describe("ListWishlistCase", () => {
       }),
     ]);
 
-    const result = await useCase.execute();
+    const result = await sut.execute();
 
     expect(result).toHaveLength(1);
     expect(result[0]).toMatchObject({

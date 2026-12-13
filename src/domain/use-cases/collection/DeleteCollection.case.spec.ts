@@ -4,7 +4,7 @@ import CollectionRepository from "@/domain/repositories/collection.repository";
 
 describe("DeleteCollectionCase", () => {
   let collectionRepository: jest.Mocked<CollectionRepository>;
-  let useCase: DeleteCollectionCase;
+  let sut: DeleteCollectionCase;
 
   beforeEach(() => {
     collectionRepository = {
@@ -15,21 +15,21 @@ describe("DeleteCollectionCase", () => {
       delete: jest.fn(),
     };
 
-    useCase = new DeleteCollectionCase(collectionRepository);
+    sut = new DeleteCollectionCase(collectionRepository);
   });
 
   it("should reject when the id is missing", async () => {
-    const sut = useCase.execute("");
+    const result = sut.execute("");
 
-    await expect(sut).rejects.toThrow("The collection id is required.");
+    await expect(result).rejects.toThrow("The collection id is required.");
 
     expect(collectionRepository.delete).not.toHaveBeenCalled();
   });
 
   it("should reject when the id contains only whitespace", async () => {
-    const sut = useCase.execute(" ");
+    const result = sut.execute(" ");
 
-    await expect(sut).rejects.toThrow("The collection id is required.");
+    await expect(result).rejects.toThrow("The collection id is required.");
 
     expect(collectionRepository.delete).not.toHaveBeenCalled();
   });
@@ -37,9 +37,9 @@ describe("DeleteCollectionCase", () => {
   it("should reject when does not exist the id", async () => {
     collectionRepository.findById.mockResolvedValue(null);
 
-    const sut = useCase.execute("invalid-id");
+    const result = sut.execute("invalid-id");
 
-    await expect(sut).rejects.toThrow("Collection not found.");
+    await expect(result).rejects.toThrow("Collection not found.");
 
     expect(collectionRepository.delete).not.toHaveBeenCalled();
   });
@@ -55,7 +55,7 @@ describe("DeleteCollectionCase", () => {
       updatedAt: new Date(),
     });
 
-    await useCase.execute(collectionId);
+    await sut.execute(collectionId);
 
     expect(collectionRepository.delete).toHaveBeenCalledWith(collectionId);
   });
