@@ -325,7 +325,7 @@
 
 **Contexto:** `.ai/workdir/ajustes-gerais-hooks-navegacao/context.md`
 
-**Resumo:** Renomeação e separação de hooks de dados, mapper de URLs de imagem, barra mobile compacta, fluxo de atualização do PWA e padronização dos specs com `sut`.
+**Resumo:** Renomeação e separação de hooks de dados, mapper de URLs de imagem, barra mobile compacta, fluxo de atualização do PWA, zoom no lightbox da galeria e padronização dos specs com `sut`.
 
 **Arquivos afetados:**
 - `src/ui/hooks/collections/useGetCollectionById.ts`
@@ -340,8 +340,12 @@
 - `src/ui/hooks/wishlist/useListWishlist.ts`
 - `src/ui/utils/imageViewModel.ts`
 - `src/ui/utils/imageViewModel.spec.ts`
+- `src/ui/utils/imageZoom.ts`
+- `src/ui/utils/imageZoom.spec.ts`
+- `src/ui/components/imageLightbox.tsx`
 - `src/ui/components/mobileNavbar.tsx`
 - `src/ui/layouts/mobileLayout.tsx`
+- `src/ui/icons/index.tsx`
 - `src/ui/pages/*`
 - `src/app/main.tsx`
 - `vite.config.ts`
@@ -355,5 +359,7 @@
 - `7dba6e1` — refactor(ui): compact mobile navigation and layout (WEC-63)
 - `27089d0` — feat(pwa): prompt user when a new version is available (WEC-63)
 - `b16b4c5` — test: standardize specs on sut naming (WEC-63)
+- `9b76b6e` — docs(context): register hooks and PWA adjustments (WEC-63)
+- `33c2616` — feat(gallery): add zoomable image lightbox (WEC-63)
 
 **Data:** 13/12/2026
