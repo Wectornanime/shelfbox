@@ -28,7 +28,7 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
 
       VitePWA({
-        registerType: "autoUpdate",
+        registerType: "prompt",
 
         manifest: {
           ...manifest,
