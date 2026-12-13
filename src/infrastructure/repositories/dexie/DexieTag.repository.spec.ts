@@ -15,10 +15,10 @@ function createTag(overrides: Partial<Tag> = {}): Tag {
 }
 
 describe("DexieTagRepository", () => {
-  let repository: DexieTagRepository;
+  let sut: DexieTagRepository;
 
   beforeEach(async () => {
-    repository = new DexieTagRepository();
+    sut = new DexieTagRepository();
 
     await dexieDatabase.tags.clear();
   });
@@ -26,7 +26,7 @@ describe("DexieTagRepository", () => {
   it("should create a tag", async () => {
     const tag = createTag();
 
-    await repository.create(tag);
+    await sut.create(tag);
 
     const result = await dexieDatabase.tags.get(tag.id);
 
@@ -42,7 +42,7 @@ describe("DexieTagRepository", () => {
 
     await dexieDatabase.tags.bulkAdd(tags);
 
-    const result = await repository.findAll();
+    const result = await sut.findAll();
 
     expect(result).toEqual([tags[1], tags[0], tags[2]]);
   });
@@ -52,13 +52,13 @@ describe("DexieTagRepository", () => {
 
     await dexieDatabase.tags.add(tag);
 
-    const result = await repository.findByNormalizedName("hot wheels");
+    const result = await sut.findByNormalizedName("hot wheels");
 
     expect(result).toEqual(tag);
   });
 
   it("should return null when the normalized name is not found", async () => {
-    const result = await repository.findByNormalizedName("non-existent");
+    const result = await sut.findByNormalizedName("non-existent");
 
     expect(result).toBeNull();
   });
@@ -67,7 +67,7 @@ describe("DexieTagRepository", () => {
     await dexieDatabase.tags.add(createTag());
 
     await expect(
-      repository.create(createTag({ id: "tag-2", name: "hot wheels" })),
+      sut.create(createTag({ id: "tag-2", name: "hot wheels" })),
     ).rejects.toMatchObject({ name: "ConstraintError" });
   });
 });

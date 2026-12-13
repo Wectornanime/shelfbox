@@ -12,7 +12,7 @@ describe("UpdateMiniatureCase", () => {
   let collectionRepository: jest.Mocked<CollectionRepository>;
   let imageService: jest.Mocked<ImageService>;
   let resolveTagsCase: jest.Mocked<TagResolver>;
-  let useCase: UpdateMiniatureCase;
+  let sut: UpdateMiniatureCase;
   let validMiniature: Miniature;
   let validCollection: Collection;
 
@@ -45,7 +45,7 @@ describe("UpdateMiniatureCase", () => {
       execute: jest.fn(),
     };
 
-    useCase = new UpdateMiniatureCase(
+    sut = new UpdateMiniatureCase(
       miniatureRepository,
       collectionRepository,
       imageService,
@@ -77,12 +77,12 @@ describe("UpdateMiniatureCase", () => {
   });
 
   it("should reject when id is missing", async () => {
-    const sut = useCase.execute({
+    const result = sut.execute({
       id: "",
       data: {},
     });
 
-    await expect(sut).rejects.toThrow("The miniature id is required.");
+    await expect(result).rejects.toThrow("The miniature id is required.");
 
     expect(miniatureRepository.findById).not.toHaveBeenCalled();
     expect(collectionRepository.findById).not.toHaveBeenCalled();
@@ -90,12 +90,12 @@ describe("UpdateMiniatureCase", () => {
   });
 
   it("should reject when the id contains only whitespace", async () => {
-    const sut = useCase.execute({
+    const result = sut.execute({
       id: " ",
       data: {},
     });
 
-    await expect(sut).rejects.toThrow("The miniature id is required.");
+    await expect(result).rejects.toThrow("The miniature id is required.");
 
     expect(miniatureRepository.findById).not.toHaveBeenCalled();
     expect(collectionRepository.findById).not.toHaveBeenCalled();
@@ -105,12 +105,12 @@ describe("UpdateMiniatureCase", () => {
   it("should reject when does not exist the id", async () => {
     miniatureRepository.findById.mockResolvedValue(null);
 
-    const sut = useCase.execute({
+    const result = sut.execute({
       id: "invalid-id",
       data: {},
     });
 
-    await expect(sut).rejects.toThrow("Miniature not found.");
+    await expect(result).rejects.toThrow("Miniature not found.");
 
     expect(miniatureRepository.findById).toHaveBeenCalledWith("invalid-id");
     expect(collectionRepository.findById).not.toHaveBeenCalled();
@@ -120,12 +120,12 @@ describe("UpdateMiniatureCase", () => {
   it("should reject when the scale is declared empty", async () => {
     miniatureRepository.findById.mockResolvedValue(validMiniature);
 
-    const sut = useCase.execute({
+    const result = sut.execute({
       id: "valid-id",
       data: { scale: "" },
     });
 
-    await expect(sut).rejects.toThrow("The miniature scale is required.");
+    await expect(result).rejects.toThrow("The miniature scale is required.");
 
     expect(miniatureRepository.findById).toHaveBeenCalledWith("valid-id");
     expect(collectionRepository.findById).not.toHaveBeenCalled();
@@ -135,12 +135,12 @@ describe("UpdateMiniatureCase", () => {
   it("should reject when the scale is declared with only whitespace", async () => {
     miniatureRepository.findById.mockResolvedValue(validMiniature);
 
-    const sut = useCase.execute({
+    const result = sut.execute({
       id: "valid-id",
       data: { scale: " " },
     });
 
-    await expect(sut).rejects.toThrow("The miniature scale is required.");
+    await expect(result).rejects.toThrow("The miniature scale is required.");
 
     expect(miniatureRepository.findById).toHaveBeenCalledWith("valid-id");
     expect(collectionRepository.findById).not.toHaveBeenCalled();
@@ -150,12 +150,12 @@ describe("UpdateMiniatureCase", () => {
   it("should reject when the scale is declared with an invalid value", async () => {
     miniatureRepository.findById.mockResolvedValue(validMiniature);
 
-    const sut = useCase.execute({
+    const result = sut.execute({
       id: "valid-id",
       data: { scale: "invalid-value" },
     });
 
-    await expect(sut).rejects.toThrow("The miniature scale is invalid.");
+    await expect(result).rejects.toThrow("The miniature scale is invalid.");
 
     expect(miniatureRepository.findById).toHaveBeenCalledWith("valid-id");
     expect(collectionRepository.findById).not.toHaveBeenCalled();
@@ -165,12 +165,12 @@ describe("UpdateMiniatureCase", () => {
   it("should reject when the quantity is lower than 1", async () => {
     miniatureRepository.findById.mockResolvedValue(validMiniature);
 
-    const sut = useCase.execute({
+    const result = sut.execute({
       id: "valid-id",
       data: { quantity: 0 },
     });
 
-    await expect(sut).rejects.toThrow(
+    await expect(result).rejects.toThrow(
       "The miniature quantity must be an integer greater than or equal to 1.",
     );
 
@@ -182,12 +182,12 @@ describe("UpdateMiniatureCase", () => {
   it("should reject when the quantity is not an integer", async () => {
     miniatureRepository.findById.mockResolvedValue(validMiniature);
 
-    const sut = useCase.execute({
+    const result = sut.execute({
       id: "valid-id",
       data: { quantity: 2.5 },
     });
 
-    await expect(sut).rejects.toThrow(
+    await expect(result).rejects.toThrow(
       "The miniature quantity must be an integer greater than or equal to 1.",
     );
 
@@ -199,12 +199,12 @@ describe("UpdateMiniatureCase", () => {
   it("should reject when the collectionId is declared empty", async () => {
     miniatureRepository.findById.mockResolvedValue(validMiniature);
 
-    const sut = useCase.execute({
+    const result = sut.execute({
       id: "valid-id",
       data: { collectionId: "" },
     });
 
-    await expect(sut).rejects.toThrow(
+    await expect(result).rejects.toThrow(
       "The miniature collectionId is required.",
     );
 
@@ -216,12 +216,12 @@ describe("UpdateMiniatureCase", () => {
   it("should reject when the collectionId is declared with only whitespace", async () => {
     miniatureRepository.findById.mockResolvedValue(validMiniature);
 
-    const sut = useCase.execute({
+    const result = sut.execute({
       id: "valid-id",
       data: { collectionId: " " },
     });
 
-    await expect(sut).rejects.toThrow(
+    await expect(result).rejects.toThrow(
       "The miniature collectionId is required.",
     );
 
@@ -234,12 +234,12 @@ describe("UpdateMiniatureCase", () => {
     miniatureRepository.findById.mockResolvedValue(validMiniature);
     collectionRepository.findById.mockResolvedValue(null);
 
-    const sut = useCase.execute({
+    const result = sut.execute({
       id: "valid-id",
       data: { collectionId: "invalid-value" },
     });
 
-    await expect(sut).rejects.toThrow("Collection not found.");
+    await expect(result).rejects.toThrow("Collection not found.");
 
     expect(miniatureRepository.findById).toHaveBeenCalledWith("valid-id");
     expect(collectionRepository.findById).toHaveBeenCalledWith("invalid-value");
@@ -249,17 +249,17 @@ describe("UpdateMiniatureCase", () => {
   it("should update a miniature without changing its data", async () => {
     miniatureRepository.findById.mockResolvedValue(validMiniature);
 
-    const sut = await useCase.execute({
+    const result = await sut.execute({
       id: "valid-id",
       data: {},
     });
 
-    expect(sut).toEqual({
+    expect(result).toEqual({
       ...validMiniature,
       updatedAt: expect.any(Date),
     });
 
-    expect(miniatureRepository.update).toHaveBeenCalledWith(sut);
+    expect(miniatureRepository.update).toHaveBeenCalledWith(result);
   });
 
   it("should update a miniature", async () => {
@@ -273,16 +273,16 @@ describe("UpdateMiniatureCase", () => {
     miniatureRepository.findById.mockResolvedValue(validMiniature);
     collectionRepository.findById.mockResolvedValue(validCollection);
 
-    const sut = await useCase.execute({
+    const result = await sut.execute({
       id: "valid-id",
       data: newData,
     });
 
-    expect(sut).toEqual({ ...validMiniature, ...newData });
+    expect(result).toEqual({ ...validMiniature, ...newData });
 
     expect(miniatureRepository.findById).toHaveBeenCalledWith("valid-id");
     expect(collectionRepository.findById).toHaveBeenCalledWith("valid-value");
-    expect(miniatureRepository.update).toHaveBeenCalledWith(sut);
+    expect(miniatureRepository.update).toHaveBeenCalledWith(result);
     expect(resolveTagsCase.execute).not.toHaveBeenCalled();
   });
 
@@ -290,7 +290,7 @@ describe("UpdateMiniatureCase", () => {
     resolveTagsCase.execute.mockResolvedValue(["tag-1", "tag-2"]);
     miniatureRepository.findById.mockResolvedValue(validMiniature);
 
-    const sut = await useCase.execute({
+    const result = await sut.execute({
       id: "valid-id",
       data: { tags: ["Hot Wheels", "1:64"] },
     });
@@ -299,9 +299,9 @@ describe("UpdateMiniatureCase", () => {
       "Hot Wheels",
       "1:64",
     ]);
-    expect(sut.tagIds).toEqual(["tag-1", "tag-2"]);
-    expect(sut).not.toHaveProperty("tags");
-    expect(miniatureRepository.update).toHaveBeenCalledWith(sut);
+    expect(result.tagIds).toEqual(["tag-1", "tag-2"]);
+    expect(result).not.toHaveProperty("tags");
+    expect(miniatureRepository.update).toHaveBeenCalledWith(result);
   });
 
   it("should preserve the current tags when tags are omitted", async () => {
@@ -310,12 +310,12 @@ describe("UpdateMiniatureCase", () => {
       tagIds: ["tag-existing"],
     });
 
-    const sut = await useCase.execute({
+    const result = await sut.execute({
       id: "valid-id",
       data: { name: "Updated" },
     });
 
-    expect(sut.tagIds).toEqual(["tag-existing"]);
+    expect(result.tagIds).toEqual(["tag-existing"]);
     expect(resolveTagsCase.execute).not.toHaveBeenCalled();
   });
 
@@ -326,13 +326,13 @@ describe("UpdateMiniatureCase", () => {
       tagIds: ["tag-existing"],
     });
 
-    const sut = await useCase.execute({
+    const result = await sut.execute({
       id: "valid-id",
       data: { tags: [] },
     });
 
     expect(resolveTagsCase.execute).toHaveBeenCalledWith([]);
-    expect(sut.tagIds).toEqual([]);
+    expect(result.tagIds).toEqual([]);
   });
 
   it("should clear the acquisition date when the miniature is not acquired", async () => {
@@ -341,14 +341,14 @@ describe("UpdateMiniatureCase", () => {
       acquiredAt: new Date("2026-01-01T00:00:00.000Z"),
     });
 
-    const sut = await useCase.execute({
+    const result = await sut.execute({
       id: "valid-id",
       data: { acquired: false },
     });
 
-    expect(sut.acquired).toBe(false);
-    expect(sut.acquiredAt).toBeUndefined();
-    expect(miniatureRepository.update).toHaveBeenCalledWith(sut);
+    expect(result.acquired).toBe(false);
+    expect(result.acquiredAt).toBeUndefined();
+    expect(miniatureRepository.update).toHaveBeenCalledWith(result);
   });
 
   it("should update the acquisition date when the miniature is acquired", async () => {
@@ -359,20 +359,20 @@ describe("UpdateMiniatureCase", () => {
       acquiredAt: new Date("2026-01-01T00:00:00.000Z"),
     });
 
-    const sut = await useCase.execute({
+    const result = await sut.execute({
       id: "valid-id",
       data: { acquiredAt },
     });
 
-    expect(sut.acquired).toBe(true);
-    expect(sut.acquiredAt).toEqual(acquiredAt);
+    expect(result.acquired).toBe(true);
+    expect(result.acquiredAt).toEqual(acquiredAt);
   });
 
   it("should reject an invalid acquisition date", async () => {
     miniatureRepository.findById.mockResolvedValue(validMiniature);
 
     await expect(
-      useCase.execute({
+      sut.execute({
         id: "valid-id",
         data: { acquiredAt: new Date("invalid") },
       }),
@@ -390,7 +390,7 @@ describe("UpdateMiniatureCase", () => {
       images: [removedImage, keptImage],
     });
 
-    await useCase.execute({
+    await sut.execute({
       id: "valid-id",
       data: { images: [keptImage] },
     });
@@ -406,7 +406,7 @@ describe("UpdateMiniatureCase", () => {
       images: [{ id: "image-1", path: "images/kept.png" }],
     });
 
-    await useCase.execute({
+    await sut.execute({
       id: "valid-id",
       data: { favorite: true },
     });
@@ -423,7 +423,7 @@ describe("UpdateMiniatureCase", () => {
       images: [image],
     });
 
-    await useCase.execute({
+    await sut.execute({
       id: "valid-id",
       data: { images: [image] },
     });
@@ -440,7 +440,7 @@ describe("UpdateMiniatureCase", () => {
     imageService.delete.mockRejectedValue(new Error("storage failure"));
 
     await expect(
-      useCase.execute({
+      sut.execute({
         id: "valid-id",
         data: { images: [] },
       }),

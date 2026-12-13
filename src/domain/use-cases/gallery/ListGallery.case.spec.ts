@@ -35,7 +35,7 @@ function createMiniature(overrides: Partial<Miniature> = {}): Miniature {
 describe("ListGalleryCase", () => {
   let miniatureRepository: jest.Mocked<MiniatureRepository>;
   let collectionRepository: jest.Mocked<CollectionRepository>;
-  let useCase: ListGalleryCase;
+  let sut: ListGalleryCase;
   let validCollection: Collection;
 
   beforeEach(() => {
@@ -57,7 +57,7 @@ describe("ListGalleryCase", () => {
       delete: jest.fn(),
     };
 
-    useCase = new ListGalleryCase(miniatureRepository, collectionRepository);
+    sut = new ListGalleryCase(miniatureRepository, collectionRepository);
 
     validCollection = {
       id: "collection-1",
@@ -87,7 +87,7 @@ describe("ListGalleryCase", () => {
       }),
     ]);
 
-    const result = await useCase.execute();
+    const result = await sut.execute();
 
     expect(miniatureRepository.findAll).toHaveBeenCalled();
     expect(collectionRepository.findById).not.toHaveBeenCalled();
@@ -125,7 +125,7 @@ describe("ListGalleryCase", () => {
       createMiniature({ images: [image] }),
     ]);
 
-    const result = await useCase.execute({ collectionId: " collection-1 " });
+    const result = await sut.execute({ collectionId: " collection-1 " });
 
     expect(collectionRepository.findById).toHaveBeenCalledWith("collection-1");
     expect(miniatureRepository.findByCollectionId).toHaveBeenCalledWith(
@@ -146,9 +146,11 @@ describe("ListGalleryCase", () => {
   });
 
   it("should reject when the collectionId is blank", async () => {
-    const sut = useCase.execute({ collectionId: "   " });
+    const result = sut.execute({ collectionId: "   " });
 
-    await expect(sut).rejects.toThrow("The gallery collectionId is required.");
+    await expect(result).rejects.toThrow(
+      "The gallery collectionId is required.",
+    );
 
     expect(collectionRepository.findById).not.toHaveBeenCalled();
     expect(miniatureRepository.findAll).not.toHaveBeenCalled();
@@ -158,9 +160,9 @@ describe("ListGalleryCase", () => {
   it("should reject when the collection does not exist", async () => {
     collectionRepository.findById.mockResolvedValue(null);
 
-    const sut = useCase.execute({ collectionId: "invalid-value" });
+    const result = sut.execute({ collectionId: "invalid-value" });
 
-    await expect(sut).rejects.toThrow("Collection not found.");
+    await expect(result).rejects.toThrow("Collection not found.");
 
     expect(collectionRepository.findById).toHaveBeenCalledWith("invalid-value");
     expect(miniatureRepository.findAll).not.toHaveBeenCalled();
@@ -175,7 +177,7 @@ describe("ListGalleryCase", () => {
       createMiniature({ id: "miniature-2", images: [image] }),
     ]);
 
-    const result = await useCase.execute();
+    const result = await sut.execute();
 
     expect(result).toHaveLength(1);
     expect(result[0]).toMatchObject({

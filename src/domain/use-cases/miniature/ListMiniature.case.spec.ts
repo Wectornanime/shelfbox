@@ -4,7 +4,7 @@ import MiniatureRepository from "@/domain/repositories/miniature.repository";
 
 describe("ListMiniatureCase", () => {
   let miniatureRepository: jest.Mocked<MiniatureRepository>;
-  let useCase: ListMiniatureCase;
+  let sut: ListMiniatureCase;
 
   beforeEach(() => {
     miniatureRepository = {
@@ -17,13 +17,13 @@ describe("ListMiniatureCase", () => {
       findFilterOptions: jest.fn(),
     };
 
-    useCase = new ListMiniatureCase(miniatureRepository);
+    sut = new ListMiniatureCase(miniatureRepository);
   });
 
   it("should return an empty list when there are no miniatures", async () => {
     miniatureRepository.findAll.mockResolvedValue([]);
 
-    const result = await useCase.execute();
+    const result = await sut.execute();
 
     expect(miniatureRepository.findAll).toHaveBeenCalled();
     expect(result).toEqual(expect.any(Array));
@@ -63,7 +63,7 @@ describe("ListMiniatureCase", () => {
 
     miniatureRepository.findAll.mockResolvedValue(miniatures);
 
-    const result = await useCase.execute();
+    const result = await sut.execute();
 
     expect(result).toEqual(miniatures);
 

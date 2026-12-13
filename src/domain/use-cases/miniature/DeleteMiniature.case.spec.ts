@@ -6,7 +6,7 @@ import ImageService from "@/domain/services/image.service";
 describe("DeleteMiniatureCase", () => {
   let miniatureRepository: jest.Mocked<MiniatureRepository>;
   let imageService: jest.Mocked<ImageService>;
-  let useCase: DeleteMiniatureCase;
+  let sut: DeleteMiniatureCase;
 
   beforeEach(() => {
     miniatureRepository = {
@@ -25,21 +25,21 @@ describe("DeleteMiniatureCase", () => {
       delete: jest.fn(),
     };
 
-    useCase = new DeleteMiniatureCase(miniatureRepository, imageService);
+    sut = new DeleteMiniatureCase(miniatureRepository, imageService);
   });
 
   it("should reject when the id is missing", async () => {
-    const sut = useCase.execute("");
+    const result = sut.execute("");
 
-    await expect(sut).rejects.toThrow("The miniature id is required.");
+    await expect(result).rejects.toThrow("The miniature id is required.");
 
     expect(miniatureRepository.delete).not.toHaveBeenCalled();
   });
 
   it("should reject when the id contains only whitespace", async () => {
-    const sut = useCase.execute(" ");
+    const result = sut.execute(" ");
 
-    await expect(sut).rejects.toThrow("The miniature id is required.");
+    await expect(result).rejects.toThrow("The miniature id is required.");
 
     expect(miniatureRepository.delete).not.toHaveBeenCalled();
   });
@@ -47,9 +47,9 @@ describe("DeleteMiniatureCase", () => {
   it("should reject when does not exist the id", async () => {
     miniatureRepository.findById.mockResolvedValue(null);
 
-    const sut = useCase.execute("invalid-id");
+    const result = sut.execute("invalid-id");
 
-    await expect(sut).rejects.toThrow("Miniature not found.");
+    await expect(result).rejects.toThrow("Miniature not found.");
 
     expect(miniatureRepository.delete).not.toHaveBeenCalled();
   });
@@ -72,7 +72,7 @@ describe("DeleteMiniatureCase", () => {
       updatedAt: expect.any(Date),
     });
 
-    await useCase.execute(miniatureId);
+    await sut.execute(miniatureId);
 
     expect(miniatureRepository.delete).toHaveBeenCalledWith(miniatureId);
     expect(imageService.delete).not.toHaveBeenCalled();
@@ -99,7 +99,7 @@ describe("DeleteMiniatureCase", () => {
       updatedAt: new Date(),
     });
 
-    await useCase.execute(miniatureId);
+    await sut.execute(miniatureId);
 
     expect(imageService.delete).toHaveBeenCalledTimes(2);
     expect(imageService.delete).toHaveBeenCalledWith("images/1.png");
@@ -123,7 +123,7 @@ describe("DeleteMiniatureCase", () => {
     });
     imageService.delete.mockRejectedValue(new Error("storage failure"));
 
-    await expect(useCase.execute("valid-id")).resolves.toBeUndefined();
+    await expect(sut.execute("valid-id")).resolves.toBeUndefined();
 
     expect(miniatureRepository.delete).toHaveBeenCalledWith("valid-id");
   });

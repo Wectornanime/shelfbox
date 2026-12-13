@@ -5,7 +5,7 @@ import TagRepository from "@/domain/repositories/tag.repository";
 
 describe("ListTagsCase", () => {
   let tagRepository: jest.Mocked<TagRepository>;
-  let useCase: ListTagsCase;
+  let sut: ListTagsCase;
 
   beforeEach(() => {
     tagRepository = {
@@ -14,7 +14,7 @@ describe("ListTagsCase", () => {
       findByNormalizedName: jest.fn(),
     };
 
-    useCase = new ListTagsCase(tagRepository);
+    sut = new ListTagsCase(tagRepository);
   });
 
   it("should return all tags from the repository", async () => {
@@ -30,7 +30,7 @@ describe("ListTagsCase", () => {
 
     tagRepository.findAll.mockResolvedValue(tags);
 
-    await expect(useCase.execute()).resolves.toBe(tags);
+    await expect(sut.execute()).resolves.toBe(tags);
     expect(tagRepository.findAll).toHaveBeenCalledTimes(1);
   });
 });

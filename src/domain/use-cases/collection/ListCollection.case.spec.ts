@@ -4,7 +4,7 @@ import CollectionRepository from "@/domain/repositories/collection.repository";
 
 describe("ListCollectionCase", () => {
   let collectionRepository: jest.Mocked<CollectionRepository>;
-  let useCase: ListCollectionCase;
+  let sut: ListCollectionCase;
 
   beforeEach(() => {
     collectionRepository = {
@@ -15,13 +15,13 @@ describe("ListCollectionCase", () => {
       delete: jest.fn(),
     };
 
-    useCase = new ListCollectionCase(collectionRepository);
+    sut = new ListCollectionCase(collectionRepository);
   });
 
   it("should return an empty list when there are no miniatures", async () => {
     collectionRepository.findAll.mockResolvedValue([]);
 
-    const result = await useCase.execute();
+    const result = await sut.execute();
 
     expect(collectionRepository.findAll).toHaveBeenCalled();
     expect(result).toEqual([]);
@@ -47,7 +47,7 @@ describe("ListCollectionCase", () => {
 
     collectionRepository.findAll.mockResolvedValue(collections);
 
-    const result = await useCase.execute();
+    const result = await sut.execute();
 
     expect(result).toEqual(collections);
 
@@ -65,7 +65,7 @@ describe("ListCollectionCase", () => {
 
     collectionRepository.findAll.mockResolvedValue([]);
 
-    await useCase.execute(params);
+    await sut.execute(params);
 
     expect(collectionRepository.findAll).toHaveBeenCalledWith(params);
   });

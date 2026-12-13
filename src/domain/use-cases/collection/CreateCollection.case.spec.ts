@@ -6,7 +6,7 @@ import CollectionRepository from "@/domain/repositories/collection.repository";
 describe("CreateCollectionCase", () => {
   let collectionRepository: jest.Mocked<CollectionRepository>;
   let resolveTagsCase: jest.Mocked<TagResolver>;
-  let useCase: CreateCollectionCase;
+  let sut: CreateCollectionCase;
 
   beforeEach(() => {
     collectionRepository = {
@@ -21,76 +21,80 @@ describe("CreateCollectionCase", () => {
       execute: jest.fn(),
     };
 
-    useCase = new CreateCollectionCase(collectionRepository, resolveTagsCase);
+    sut = new CreateCollectionCase(collectionRepository, resolveTagsCase);
   });
 
   it("should reject a collection without a name", async () => {
-    const sut = useCase.execute({
+    const result = sut.execute({
       name: "",
     });
 
-    await expect(sut).rejects.toThrow("The collection name is required.");
+    await expect(result).rejects.toThrow("The collection name is required.");
 
     expect(collectionRepository.create).not.toHaveBeenCalled();
     expect(resolveTagsCase.execute).not.toHaveBeenCalled();
   });
 
   it("should reject a collection when the name is an empty string", async () => {
-    const sut = useCase.execute({
+    const result = sut.execute({
       name: " ",
     });
 
-    await expect(sut).rejects.toThrow("The collection name is required.");
+    await expect(result).rejects.toThrow("The collection name is required.");
 
     expect(collectionRepository.create).not.toHaveBeenCalled();
   });
 
   it("should reject a collection when the description is an empty string", async () => {
-    const sut = useCase.execute({
+    const result = sut.execute({
       name: "Collection 1",
       description: "",
     });
 
-    await expect(sut).rejects.toThrow("The collection description is invalid.");
+    await expect(result).rejects.toThrow(
+      "The collection description is invalid.",
+    );
 
     expect(collectionRepository.create).not.toHaveBeenCalled();
   });
 
   it("should reject a collection when the description contains only whitespace", async () => {
-    const sut = useCase.execute({
+    const result = sut.execute({
       name: "Collection 1",
       description: " ",
     });
 
-    await expect(sut).rejects.toThrow("The collection description is invalid.");
+    await expect(result).rejects.toThrow(
+      "The collection description is invalid.",
+    );
 
     expect(collectionRepository.create).not.toHaveBeenCalled();
   });
 
   it("should reject a collection when the icon is an empty string", async () => {
-    const sut = useCase.execute({
+    const result = sut.execute({
       name: "Collection 1",
       icon: "",
     });
 
-    await expect(sut).rejects.toThrow("The collection icon is invalid.");
+    await expect(result).rejects.toThrow("The collection icon is invalid.");
 
     expect(collectionRepository.create).not.toHaveBeenCalled();
   });
 
   it("should reject a collection when the icon contains only whitespace", async () => {
-    const sut = useCase.execute({
+    const result = sut.execute({
       name: "Collection 1",
       icon: " ",
     });
 
-    await expect(sut).rejects.toThrow("The collection icon is invalid.");
+    await expect(result).rejects.toThrow("The collection icon is invalid.");
 
     expect(collectionRepository.create).not.toHaveBeenCalled();
   });
 
   it("should create a collection without tags", async () => {
-    const result = await useCase.execute({
+    const result = await sut.execute({
       name: "Collection 1",
     });
 
@@ -111,7 +115,7 @@ describe("CreateCollectionCase", () => {
   it("should resolve and persist the provided tags", async () => {
     resolveTagsCase.execute.mockResolvedValue(["tag-1", "tag-2"]);
 
-    const result = await useCase.execute({
+    const result = await sut.execute({
       name: "Collection 1",
       tags: ["Hot Wheels", "1:64"],
     });

@@ -7,7 +7,7 @@ import Collection from "@/domain/entities/Collection";
 describe("ListMiniaturesByCollectionCase", () => {
   let miniatureRepository: jest.Mocked<MiniatureRepository>;
   let collectionRepository: jest.Mocked<CollectionRepository>;
-  let useCase: ListMiniaturesByCollectionCase;
+  let sut: ListMiniaturesByCollectionCase;
   let validCollection: Collection;
 
   beforeEach(() => {
@@ -29,7 +29,7 @@ describe("ListMiniaturesByCollectionCase", () => {
       delete: jest.fn(),
     };
 
-    useCase = new ListMiniaturesByCollectionCase(
+    sut = new ListMiniaturesByCollectionCase(
       miniatureRepository,
       collectionRepository,
     );
@@ -44,9 +44,9 @@ describe("ListMiniaturesByCollectionCase", () => {
   });
 
   it("should reject when the collectionId is missing", async () => {
-    const sut = useCase.execute("");
+    const result = sut.execute("");
 
-    await expect(sut).rejects.toThrow(
+    await expect(result).rejects.toThrow(
       "The miniature collectionId is required.",
     );
 
@@ -55,9 +55,9 @@ describe("ListMiniaturesByCollectionCase", () => {
   });
 
   it("should reject when the collectionId is only whitespace", async () => {
-    const sut = useCase.execute(" ");
+    const result = sut.execute(" ");
 
-    await expect(sut).rejects.toThrow(
+    await expect(result).rejects.toThrow(
       "The miniature collectionId is required.",
     );
 
@@ -70,9 +70,9 @@ describe("ListMiniaturesByCollectionCase", () => {
 
     collectionRepository.findById.mockResolvedValue(null);
 
-    const sut = useCase.execute(collectionId);
+    const result = sut.execute(collectionId);
 
-    await expect(sut).rejects.toThrow("Collection not found.");
+    await expect(result).rejects.toThrow("Collection not found.");
 
     expect(collectionRepository.findById).toHaveBeenCalledWith(collectionId);
 
@@ -85,7 +85,7 @@ describe("ListMiniaturesByCollectionCase", () => {
     collectionRepository.findById.mockResolvedValue(validCollection);
     miniatureRepository.findByCollectionId.mockResolvedValue([]);
 
-    const result = await useCase.execute(collectionId);
+    const result = await sut.execute(collectionId);
 
     expect(collectionRepository.findById).toHaveBeenCalledWith(collectionId);
 
@@ -134,7 +134,7 @@ describe("ListMiniaturesByCollectionCase", () => {
     collectionRepository.findById.mockResolvedValue(validCollection);
     miniatureRepository.findByCollectionId.mockResolvedValue(miniatures);
 
-    const result = await useCase.execute(collectionId);
+    const result = await sut.execute(collectionId);
 
     expect(collectionRepository.findById).toHaveBeenCalledWith(collectionId);
 
@@ -164,7 +164,7 @@ describe("ListMiniaturesByCollectionCase", () => {
     collectionRepository.findById.mockResolvedValue(validCollection);
     miniatureRepository.findByCollectionId.mockResolvedValue([]);
 
-    await useCase.execute(collectionId, params);
+    await sut.execute(collectionId, params);
 
     expect(miniatureRepository.findByCollectionId).toHaveBeenCalledWith(
       collectionId,
