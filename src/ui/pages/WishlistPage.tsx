@@ -1,6 +1,11 @@
 import { toast } from "@heroui/react";
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 
+import {
+  filterWishlistByCollection,
+  listWishlistCollections,
+} from "@/domain/utils/wishlist";
+import CollectionFilter from "@/ui/components/collectionFilter";
 import Loading from "@/ui/components/loading";
 import MiniatureCard from "@/ui/components/miniatureCard";
 import PageHeader from "@/ui/components/pageHeader";
@@ -10,6 +15,18 @@ import useWishlist from "@/ui/hooks/wishlist/useWishlist";
 export default function WishlistPage() {
   const { items, loading, error, reload } = useWishlist();
   const { updateMiniature } = useUpdateMiniature();
+  const [selectedCollectionId, setSelectedCollectionId] = useState<string>();
+
+  const collections = useMemo(() => listWishlistCollections(items), [items]);
+  const filteredItems = useMemo(
+    () => filterWishlistByCollection(items, selectedCollectionId),
+    [items, selectedCollectionId],
+  );
+
+  const itemLabel = items.length === 1 ? "item" : "itens";
+  const countLabel = selectedCollectionId
+    ? `${filteredItems.length} de ${items.length} ${itemLabel}`
+    : `${items.length} ${itemLabel}`;
 
   async function updateMiniatureFields(
     id: string,
@@ -36,16 +53,34 @@ export default function WishlistPage() {
     });
   }, [error]);
 
+  useEffect(() => {
+    if (!selectedCollectionId) return;
+
+    const collectionStillAvailable = collections.some(
+      (collection) => collection.id === selectedCollectionId,
+    );
+
+    if (!collectionStillAvailable) {
+      setSelectedCollectionId(undefined);
+    }
+  }, [collections, selectedCollectionId]);
+
   return (
     <>
       <PageHeader title="Lista de desejos" />
 
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm text-muted">
-          {loading
-            ? "Carregando..."
-            : `${items.length} ${items.length === 1 ? "item" : "itens"}`}
+          {loading ? "Carregando..." : countLabel}
         </p>
+
+        {!loading && collections.length > 0 ? (
+          <CollectionFilter
+            collections={collections}
+            selectedId={selectedCollectionId}
+            onSelect={setSelectedCollectionId}
+          />
+        ) : null}
       </div>
 
       {loading ? (
@@ -60,9 +95,13 @@ export default function WishlistPage() {
         <p className="text-center text-muted">
           Nenhuma miniatura não adquirida.
         </p>
+      ) : filteredItems.length === 0 ? (
+        <p className="text-center text-muted">
+          Nenhuma miniatura não adquirida nesta coleção.
+        </p>
       ) : (
         <section className="flex justify-center gap-3 flex-wrap">
-          {items.map((item) => (
+          {filteredItems.map((item) => (
             <MiniatureCard
               key={item.miniatureId}
               acquired={false}
