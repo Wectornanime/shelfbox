@@ -287,3 +287,32 @@
 - `3879d39` — feat(collections): add collection gallery entry point (WEC-61)
 
 **Data:** 09/12/2026
+
+## wishlist
+
+**Contexto:** `.ai/workdir/wishlist/context.md`
+
+**Resumo:** Página global de miniaturas não adquiridas de todas as coleções, com nome da coleção no card, favorito/adquirido rápidos e aba Desejos na barra inferior.
+
+**Arquivos afetados:**
+- `src/domain/models/wishlist.model.ts`
+- `src/domain/use-cases/wishlist/ListWishlist.case.ts`
+- `src/domain/use-cases/wishlist/ListWishlist.case.spec.ts`
+- `src/domain/use-cases/wishlist/index.ts`
+- `src/app/composition/wishlist.ts`
+- `src/app/composition/index.ts`
+- `src/app/config/router.ts`
+- `src/app/config/site.ts`
+- `src/ui/hooks/wishlist/useWishlist.ts`
+- `src/ui/pages/WishlistPage.tsx`
+- `src/ui/components/miniatureCard.tsx`
+- `src/ui/components/mobileNavbar.tsx`
+- `src/ui/icons/index.tsx`
+
+**Commits:**
+- `1fe1397` — feat(wishlist): add wishlist read use case (WEC-50)
+- `82b6332` — feat(wishlist): compose wishlist use case (WEC-50)
+- `03c6e7e` — feat(wishlist): add wishlist page and hook (WEC-50)
+- `3705ef8` — feat(wishlist): add wishlist route and navigation tab (WEC-50)
+
+**Data:** 13/12/2026
