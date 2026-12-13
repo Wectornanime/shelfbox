@@ -5,6 +5,7 @@ import IndexPage from "@pages/index";
 import ListMiniaturesByCollectionIdPage from "@pages/ListMiniaturesByCollectionIdPage";
 import MiniatureDetailsPage from "@pages/MiniatureDetailsPage";
 import NotFoundPage from "@pages/NotFound";
+import WishlistPage from "@pages/WishlistPage";
 import { ComponentType } from "react";
 import CollectionDetailsPage from "@pages/CollectionDetailsPage";
 import CollectionEditPage from "@pages/CollectionEditPage";
@@ -24,6 +25,7 @@ export const routes = {
   external: {
     "/": IndexPage,
     "/gallery": GalleryPage,
+    "/wishlist": WishlistPage,
     "/collections/new": CreateCollectionPage,
     "/collections/:collectionId": ListMiniaturesByCollectionIdPage,
     "/collections/:collectionId/gallery": GalleryPage,

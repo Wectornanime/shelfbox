@@ -2,11 +2,12 @@ import clsx from "clsx";
 import { NavLink, useLocation } from "react-router-dom";
 
 import { siteConfig } from "@/app/config/site";
-import { CollectionsIcon, GalleryIcon } from "@/ui/icons";
+import { CollectionsIcon, GalleryIcon, WishlistIcon } from "@/ui/icons";
 
 const NAV_ICONS = {
   collections: CollectionsIcon,
   gallery: GalleryIcon,
+  wishlist: WishlistIcon,
 } as const;
 
 export default function MobileNavbar() {
