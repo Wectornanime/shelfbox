@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { listTagsCase } from "@/app/composition/tag";
 import Tag from "@/domain/entities/Tag";
 
-export default function useTags() {
+export default function useListTags() {
   const [tags, setTags] = useState<Tag[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);

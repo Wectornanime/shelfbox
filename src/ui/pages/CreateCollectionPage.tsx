@@ -6,21 +6,19 @@ import PageHeader from "@/ui/components/pageHeader";
 import Fab from "@/ui/components/fab";
 import TagInput from "@/ui/components/tagInput";
 import { BackIcon, CheckCircleIcon } from "@/ui/icons";
-import useCollections from "@/ui/hooks/collections/useCollections";
-import useTags from "@/ui/hooks/tags/useTags";
+import useCreateCollection from "@/ui/hooks/collections/useCreateCollection";
+import useListTags from "@/ui/hooks/tags/useListTags";
 
 export default function CreateCollectionPage() {
   const navigate = useNavigate();
-  const { createCollection } = useCollections();
-  const { tags: tagOptions } = useTags();
+  const { createCollection, loading, error } = useCreateCollection();
+  const { tags: tagOptions } = useListTags();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [tags, setTags] = useState<string[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
   const [image, setImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
@@ -28,7 +26,7 @@ export default function CreateCollectionPage() {
     if (!error) return;
 
     toast.danger("Erro ao cadastrar coleção", {
-      description: error,
+      description: error.message,
     });
   }, [error]);
 
@@ -52,9 +50,6 @@ export default function CreateCollectionPage() {
     event.preventDefault();
 
     try {
-      setLoading(true);
-      setError(null);
-
       await createCollection({
         name,
         description: description || undefined,
@@ -63,14 +58,9 @@ export default function CreateCollectionPage() {
       });
 
       toast.success("Coleção cadastrada com sucesso");
-      // depois vamos navegar de volta para "/"
       navigate("/");
-    } catch (error) {
-      setError(
-        error instanceof Error ? error.message : "Failed to create collection.",
-      );
-    } finally {
-      setLoading(false);
+    } catch {
+      return;
     }
   }
 

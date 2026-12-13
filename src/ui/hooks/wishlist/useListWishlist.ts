@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { imageService } from "@/app/composition/imageService";
 import { listWishlistCase } from "@/app/composition/wishlist";
 import { WishlistEntry } from "@/domain/models/wishlist.model";
 import ImageViewModel from "@/domain/value-objects/ImageViewModel";
+import { resolveOptionalImageViewModel } from "@/ui/utils/imageViewModel";
 
 export interface WishlistItemViewModel extends Omit<WishlistEntry, "image"> {
   image?: ImageViewModel;
 }
 
-export default function useWishlist() {
+export default function useListWishlist() {
   const [items, setItems] = useState<WishlistItemViewModel[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -29,12 +29,7 @@ export default function useWishlist() {
       const itemsWithUrls = await Promise.all(
         result.map(async (item) => ({
           ...item,
-          image: item.image
-            ? {
-                ...item.image,
-                url: await imageService.get(item.image.path),
-              }
-            : undefined,
+          image: await resolveOptionalImageViewModel(item.image),
         })),
       );
 

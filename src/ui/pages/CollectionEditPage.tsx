@@ -7,10 +7,10 @@ import Fab from "@/ui/components/fab";
 import TagInput from "@/ui/components/tagInput";
 import UserDialogConfirm from "@/ui/components/userDialogConfirm";
 import { BackIcon, SaveIcon, TrashIcon } from "@/ui/icons";
-import useCollection from "@/ui/hooks/collections/useCollection";
+import useGetCollectionById from "@/ui/hooks/collections/useGetCollectionById";
 import useDeleteCollection from "@/ui/hooks/collections/useDeleteCollection";
 import useUpdateCollection from "@/ui/hooks/collections/useUpdateCollection";
-import useTags from "@/ui/hooks/tags/useTags";
+import useListTags from "@/ui/hooks/tags/useListTags";
 import { imageService } from "@/app/composition/imageService";
 
 export default function CollectionEditPage() {
@@ -24,7 +24,7 @@ export default function CollectionEditPage() {
     collection,
     loading: collectionLoading,
     error: collectionError,
-  } = useCollection(collectionId);
+  } = useGetCollectionById(collectionId);
 
   const {
     updateCollection,
@@ -38,7 +38,7 @@ export default function CollectionEditPage() {
     error: deleteError,
   } = useDeleteCollection();
 
-  const { tags: tagOptions, loading: tagsLoading } = useTags();
+  const { tags: tagOptions, loading: tagsLoading } = useListTags();
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");

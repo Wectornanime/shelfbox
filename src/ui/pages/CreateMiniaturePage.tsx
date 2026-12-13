@@ -15,15 +15,15 @@ import MiniatureAlbum from "@/ui/components/miniatureAlbum";
 import TagInput from "@/ui/components/tagInput";
 import { BackIcon, CheckCircleIcon } from "@/ui/icons";
 import useAlbumDraft from "@/ui/hooks/miniatures/useAlbumDraft";
-import useMiniatures from "@/ui/hooks/miniatures/useMiniatures";
-import useTags from "@/ui/hooks/tags/useTags";
+import useCreateMiniature from "@/ui/hooks/miniatures/useCreateMiniature";
+import useListTags from "@/ui/hooks/tags/useListTags";
 import { parseDateInputValue } from "@/ui/utils/dateInput";
 
 export default function CreateMiniaturePage() {
   const navigate = useNavigate();
   const { collectionId } = useParams<{ collectionId: string }>();
-  const { createMiniature, loading } = useMiniatures();
-  const { tags: tagOptions } = useTags();
+  const { createMiniature, loading } = useCreateMiniature();
+  const { tags: tagOptions } = useListTags();
 
   const album = useAlbumDraft();
 

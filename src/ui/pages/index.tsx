@@ -7,7 +7,7 @@ import CollectionCard from "@/ui/components/collections/collectionCard";
 import SortSelect from "@/ui/components/sortSelect";
 import { PlusCircleIcon } from "@/ui/icons";
 import PageHeader from "@/ui/components/pageHeader";
-import useCollections from "@/ui/hooks/collections/useCollections";
+import useListCollections from "@/ui/hooks/collections/useListCollections";
 import useDebouncedValue from "@/ui/hooks/useDebouncedValue";
 import { CollectionSortField, SortDirection } from "@/domain/models/list.model";
 
@@ -23,7 +23,7 @@ export default function IndexPage() {
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
   const debouncedTerm = useDebouncedValue(term);
   const isSearching = debouncedTerm.trim().length > 0;
-  const { collections, loading, error } = useCollections({
+  const { collections, loading, error } = useListCollections({
     term: debouncedTerm,
     sortBy,
     sortDirection,

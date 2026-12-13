@@ -13,7 +13,7 @@ function createEmptyOptions(): MiniatureFilterOptions {
   };
 }
 
-export default function useMiniatureFilterOptions(
+export default function useGetMiniatureFilterOptions(
   collectionId: string | undefined,
 ) {
   const [options, setOptions] =

@@ -16,9 +16,9 @@ import {
   NotAcquiredIcon,
   XCircleIcon,
 } from "@/ui/icons";
-import useMiniature from "@/ui/hooks/miniatures/useMiniature";
+import useGetMiniatureById from "@/ui/hooks/miniatures/useGetMiniatureById";
 import useUpdateMiniature from "@/ui/hooks/miniatures/useUpdateMiniature";
-import useTags from "@/ui/hooks/tags/useTags";
+import useListTags from "@/ui/hooks/tags/useListTags";
 import { formatDateLabel } from "@/ui/utils/dateInput";
 
 export default function MiniatureDetailsPage() {
@@ -28,9 +28,10 @@ export default function MiniatureDetailsPage() {
     collectionId: string;
     miniatureId: string;
   }>();
-  const { miniature, loading, error, setMiniature } = useMiniature(miniatureId);
+  const { miniature, loading, error, setMiniature } =
+    useGetMiniatureById(miniatureId);
   const { updateMiniature, loading: updating } = useUpdateMiniature();
-  const { tags: tagOptions } = useTags();
+  const { tags: tagOptions } = useListTags();
 
   const miniatureTags = miniature
     ? miniature.tagIds

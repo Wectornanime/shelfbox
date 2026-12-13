@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { getCollectionByIdCase } from "@/app/composition/collection";
 import Collection from "@/domain/entities/Collection";
 
-export default function useCollection(collectionId: string | undefined) {
+export default function useGetCollectionById(collectionId: string | undefined) {
   const [collection, setCollection] = useState<Collection | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
