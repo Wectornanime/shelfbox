@@ -32,8 +32,11 @@ export {
   PackageX as NotAcquiredIcon,
   PencilIcon as EditIcon,
   PlusCircleIcon,
+  RotateCcw as ResetZoomIcon,
   SaveIcon,
   Star as StarIcon,
   TrashIcon,
   X as CloseIcon,
+  ZoomIn as ZoomInIcon,
+  ZoomOut as ZoomOutIcon,
 } from "lucide-react";
