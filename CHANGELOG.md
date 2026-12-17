@@ -1,3 +1,19 @@
+## [0.1.1](https://github.com/Wectornanime/shelfbox/compare/v0.1.0...v0.1.1) (2026-12-17)
+
+### Features
+
+* adiciona estado de aquisição e melhorias de listagem (WEC-49) ([#43](https://github.com/Wectornanime/shelfbox/issues/43)) ([dba6cd3](https://github.com/Wectornanime/shelfbox/commit/dba6cd3a9df65e328fc35f0e0434fc8bae02c542))
+* **gallery:** add gallery system with navigation and lightbox (WEC-47) ([#46](https://github.com/Wectornanime/shelfbox/issues/46)) ([f2eacb4](https://github.com/Wectornanime/shelfbox/commit/f2eacb44a4c47335d73ec1b675f424e655df4bc6))
+* **list:** ordenação e filtros nas listagens (WEC-52) ([#42](https://github.com/Wectornanime/shelfbox/issues/42)) ([449724e](https://github.com/Wectornanime/shelfbox/commit/449724eeb5fdd3869a08288786b7f032c4d68e54))
+* **miniature:** adiciona álbum de imagens (WEC-48) ([#44](https://github.com/Wectornanime/shelfbox/issues/44)) ([8afd8e1](https://github.com/Wectornanime/shelfbox/commit/8afd8e10c63b5b8986df85c8495c4c5697eabe51))
+* **search:** implement db-level search for collections and miniatures ([#41](https://github.com/Wectornanime/shelfbox/issues/41)) ([845235f](https://github.com/Wectornanime/shelfbox/commit/845235ff89b568ae971109357a0bff9d4e8176ec))
+* **tag:** add tag system for collections and miniatures (WEC-51) ([#45](https://github.com/Wectornanime/shelfbox/issues/45)) ([82e4a47](https://github.com/Wectornanime/shelfbox/commit/82e4a47494544c74196ef1b474f16e0f6eb56712))
+* **wishlist:** add wishlist page with collection filter (WEC-50) ([#47](https://github.com/Wectornanime/shelfbox/issues/47)) ([145ce2b](https://github.com/Wectornanime/shelfbox/commit/145ce2b9155a9c326726aa961ccf416bafd44a54))
+
+### Refactoring
+
+* general hooks, navigation & gallery zoom (WEC-63) ([#49](https://github.com/Wectornanime/shelfbox/issues/49)) ([a00dddb](https://github.com/Wectornanime/shelfbox/commit/a00dddb99b361623f51e76273d2faa5c72fb3c19))
+
 ## [0.1.0](https://github.com/Wectornanime/shelfbox/compare/v0.0.0...v0.1.0) (2026-10-27)
 
 ### Features
