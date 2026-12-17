@@ -4,7 +4,7 @@ import CollectionRepository from "@/domain/repositories/collection.repository";
 
 describe("ListCollectionCase", () => {
   let collectionRepository: jest.Mocked<CollectionRepository>;
-  let useCase: ListCollectionCase;
+  let sut: ListCollectionCase;
 
   beforeEach(() => {
     collectionRepository = {
@@ -15,13 +15,13 @@ describe("ListCollectionCase", () => {
       delete: jest.fn(),
     };
 
-    useCase = new ListCollectionCase(collectionRepository);
+    sut = new ListCollectionCase(collectionRepository);
   });
 
   it("should return an empty list when there are no miniatures", async () => {
     collectionRepository.findAll.mockResolvedValue([]);
 
-    const result = await useCase.execute();
+    const result = await sut.execute();
 
     expect(collectionRepository.findAll).toHaveBeenCalled();
     expect(result).toEqual([]);
@@ -32,12 +32,14 @@ describe("ListCollectionCase", () => {
       {
         id: "collection-1",
         name: "collection-1",
+        tagIds: [],
         createdAt: new Date(),
         updatedAt: new Date(),
       },
       {
         id: "collection-2",
         name: "collection-2",
+        tagIds: [],
         createdAt: new Date(),
         updatedAt: new Date(),
       },
@@ -45,10 +47,26 @@ describe("ListCollectionCase", () => {
 
     collectionRepository.findAll.mockResolvedValue(collections);
 
-    const result = await useCase.execute();
+    const result = await sut.execute();
 
     expect(result).toEqual(collections);
 
     expect(collectionRepository.findAll).toHaveBeenCalled();
+  });
+
+  it("should forward the search params to the repository", async () => {
+    const params = {
+      term: "hot",
+      limit: 10,
+      offset: 0,
+      sortBy: "name" as const,
+      sortDirection: "asc" as const,
+    };
+
+    collectionRepository.findAll.mockResolvedValue([]);
+
+    await sut.execute(params);
+
+    expect(collectionRepository.findAll).toHaveBeenCalledWith(params);
   });
 });

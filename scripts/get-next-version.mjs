@@ -55,6 +55,18 @@ function getLastReleaseRef(latestTag) {
   return null;
 }
 
+function getTargetVersion() {
+  try {
+    const file = new URL("../.release-target.json", import.meta.url);
+    if (!fs.existsSync(file)) return null;
+
+    const { version } = JSON.parse(fs.readFileSync(file, "utf8"));
+    return version && semver.valid(version) ? version : null;
+  } catch {
+    return null;
+  }
+}
+
 function getCommits(fromRef) {
   const range = fromRef ? `${fromRef}..HEAD` : "HEAD";
   const rawCommits = execSync(`git log ${range} --format="%H%x1f%s%x1f%b%x1e"`, {
@@ -77,7 +89,26 @@ const latestTag = getLatestStableTag();
 const lastReleaseRef = getLastReleaseRef(latestTag);
 const newCommits = getCommits(lastReleaseRef);
 
+const pkg = JSON.parse(
+  fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")
+);
+const currentVersion = pkg.version;
+const latestTagVersion = latestTag ? latestTag.replace(/^v/, "") : "0.0.0";
+const currentBase = currentVersion.replace(/-.*$/, "");
+
+const targetVersion = getTargetVersion();
+const targetApplies =
+  Boolean(targetVersion) && semver.gt(targetVersion, latestTagVersion);
+const correctionNeeded = targetApplies && currentBase !== targetVersion;
+
+function printCorrection() {
+  console.log(`${targetVersion}-dev.1`);
+  process.exit(0);
+}
+
 if (newCommits.length === 0) {
+  if (correctionNeeded) printCorrection();
+
   console.log("No release needed");
   process.exit(0);
 }
@@ -88,6 +119,8 @@ const releaseType = await analyzeCommits(
 );
 
 if (!releaseType) {
+  if (correctionNeeded) printCorrection();
+
   console.log("No release needed");
   process.exit(0);
 }
@@ -125,26 +158,28 @@ const result = await semanticRelease(
   { stdout: dummyStream, stderr: dummyStream }
 );
 
-const nextStableVersion = result?.nextRelease?.version;
+let nextStableVersion = result?.nextRelease?.version;
+
+if (targetApplies) {
+  nextStableVersion = targetVersion;
+}
+
 if (!nextStableVersion) {
   console.log("No release needed");
   process.exit(0);
 }
 
-const pkg = JSON.parse(
-  fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")
-);
-const currentVersion = pkg.version;
-const latestTagVersion = latestTag ? latestTag.replace(/^v/, "") : "0.0.0";
-
 let nextDevNum = 1;
 const devMatch = currentVersion.match(/^(\d+\.\d+\.\d+)-dev\.(\d+)$/);
 
 if (devMatch) {
-  const [, currentBase, devNumStr] = devMatch;
+  const [, devNumStr] = devMatch;
   const currentDevNum = parseInt(devNumStr, 10);
 
-  if (semver.lte(currentBase, latestTagVersion)) {
+  if (
+    semver.lte(currentBase, latestTagVersion) ||
+    currentBase !== nextStableVersion
+  ) {
     nextDevNum = 1;
   } else {
     nextDevNum = currentDevNum + 1;

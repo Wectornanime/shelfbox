@@ -7,7 +7,7 @@ import Collection from "@/domain/entities/Collection";
 describe("ListMiniaturesByCollectionCase", () => {
   let miniatureRepository: jest.Mocked<MiniatureRepository>;
   let collectionRepository: jest.Mocked<CollectionRepository>;
-  let useCase: ListMiniaturesByCollectionCase;
+  let sut: ListMiniaturesByCollectionCase;
   let validCollection: Collection;
 
   beforeEach(() => {
@@ -18,6 +18,7 @@ describe("ListMiniaturesByCollectionCase", () => {
       update: jest.fn(),
       delete: jest.fn(),
       findByCollectionId: jest.fn(),
+      findFilterOptions: jest.fn(),
     };
 
     collectionRepository = {
@@ -28,7 +29,7 @@ describe("ListMiniaturesByCollectionCase", () => {
       delete: jest.fn(),
     };
 
-    useCase = new ListMiniaturesByCollectionCase(
+    sut = new ListMiniaturesByCollectionCase(
       miniatureRepository,
       collectionRepository,
     );
@@ -36,15 +37,16 @@ describe("ListMiniaturesByCollectionCase", () => {
     validCollection = {
       id: "collection-1",
       name: "Hot Wheels",
+      tagIds: [],
       createdAt: new Date(),
       updatedAt: new Date(),
     };
   });
 
   it("should reject when the collectionId is missing", async () => {
-    const sut = useCase.execute("");
+    const result = sut.execute("");
 
-    await expect(sut).rejects.toThrow(
+    await expect(result).rejects.toThrow(
       "The miniature collectionId is required.",
     );
 
@@ -53,9 +55,9 @@ describe("ListMiniaturesByCollectionCase", () => {
   });
 
   it("should reject when the collectionId is only whitespace", async () => {
-    const sut = useCase.execute(" ");
+    const result = sut.execute(" ");
 
-    await expect(sut).rejects.toThrow(
+    await expect(result).rejects.toThrow(
       "The miniature collectionId is required.",
     );
 
@@ -68,9 +70,9 @@ describe("ListMiniaturesByCollectionCase", () => {
 
     collectionRepository.findById.mockResolvedValue(null);
 
-    const sut = useCase.execute(collectionId);
+    const result = sut.execute(collectionId);
 
-    await expect(sut).rejects.toThrow("Collection not found.");
+    await expect(result).rejects.toThrow("Collection not found.");
 
     expect(collectionRepository.findById).toHaveBeenCalledWith(collectionId);
 
@@ -83,12 +85,13 @@ describe("ListMiniaturesByCollectionCase", () => {
     collectionRepository.findById.mockResolvedValue(validCollection);
     miniatureRepository.findByCollectionId.mockResolvedValue([]);
 
-    const result = await useCase.execute(collectionId);
+    const result = await sut.execute(collectionId);
 
     expect(collectionRepository.findById).toHaveBeenCalledWith(collectionId);
 
     expect(miniatureRepository.findByCollectionId).toHaveBeenCalledWith(
       collectionId,
+      undefined,
     );
 
     expect(result).toEqual([]);
@@ -105,7 +108,9 @@ describe("ListMiniaturesByCollectionCase", () => {
         brand: "Hot Wheels" as const,
         scale: "1:64",
         favorite: false,
+        acquired: true,
         images: [],
+        tagIds: [],
         quantity: 1,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -117,7 +122,9 @@ describe("ListMiniaturesByCollectionCase", () => {
         brand: "Maisto" as const,
         scale: "1:18",
         favorite: true,
+        acquired: false,
         images: [],
+        tagIds: [],
         quantity: 1,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -127,14 +134,41 @@ describe("ListMiniaturesByCollectionCase", () => {
     collectionRepository.findById.mockResolvedValue(validCollection);
     miniatureRepository.findByCollectionId.mockResolvedValue(miniatures);
 
-    const result = await useCase.execute(collectionId);
+    const result = await sut.execute(collectionId);
 
     expect(collectionRepository.findById).toHaveBeenCalledWith(collectionId);
 
     expect(miniatureRepository.findByCollectionId).toHaveBeenCalledWith(
       collectionId,
+      undefined,
     );
 
     expect(result).toEqual(miniatures);
+  });
+
+  it("should forward the search params to the repository", async () => {
+    const collectionId = "collection-1";
+    const params = {
+      term: "skyline",
+      limit: 10,
+      offset: 0,
+      filters: {
+        brands: ["Hot Wheels"],
+        favorite: [true],
+        acquired: [false],
+      },
+      sortBy: "name" as const,
+      sortDirection: "asc" as const,
+    };
+
+    collectionRepository.findById.mockResolvedValue(validCollection);
+    miniatureRepository.findByCollectionId.mockResolvedValue([]);
+
+    await sut.execute(collectionId, params);
+
+    expect(miniatureRepository.findByCollectionId).toHaveBeenCalledWith(
+      collectionId,
+      params,
+    );
   });
 });

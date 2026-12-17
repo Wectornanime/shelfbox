@@ -4,19 +4,21 @@ import { useEffect, useRef, useState } from "react";
 
 import PageHeader from "@/ui/components/pageHeader";
 import Fab from "@/ui/components/fab";
+import TagInput from "@/ui/components/tagInput";
 import { BackIcon, CheckCircleIcon } from "@/ui/icons";
-import useCollections from "@/ui/hooks/collections/useCollections";
+import useCreateCollection from "@/ui/hooks/collections/useCreateCollection";
+import useListTags from "@/ui/hooks/tags/useListTags";
 
 export default function CreateCollectionPage() {
   const navigate = useNavigate();
-  const { createCollection } = useCollections();
+  const { createCollection, loading, error } = useCreateCollection();
+  const { tags: tagOptions } = useListTags();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [tags, setTags] = useState<string[]>([]);
   const [image, setImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
@@ -24,7 +26,7 @@ export default function CreateCollectionPage() {
     if (!error) return;
 
     toast.danger("Erro ao cadastrar coleção", {
-      description: error,
+      description: error.message,
     });
   }, [error]);
 
@@ -48,24 +50,17 @@ export default function CreateCollectionPage() {
     event.preventDefault();
 
     try {
-      setLoading(true);
-      setError(null);
-
       await createCollection({
         name,
         description: description || undefined,
         image: image ? image : undefined,
+        tags,
       });
 
       toast.success("Coleção cadastrada com sucesso");
-      // depois vamos navegar de volta para "/"
       navigate("/");
-    } catch (error) {
-      setError(
-        error instanceof Error ? error.message : "Failed to create collection.",
-      );
-    } finally {
-      setLoading(false);
+    } catch {
+      return;
     }
   }
 
@@ -131,6 +126,8 @@ export default function CreateCollectionPage() {
                 <Label>Descrição</Label>
                 <TextArea placeholder="Uma nova coleção ..." rows={4} />
               </TextField>
+
+              <TagInput options={tagOptions} value={tags} onChange={setTags} />
             </form>
           </div>
         </section>

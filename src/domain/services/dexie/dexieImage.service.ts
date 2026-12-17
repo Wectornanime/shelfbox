@@ -1,6 +1,7 @@
 import ImageStorageRepository from "@/domain/repositories/imageStorage.repository";
+import ImageService from "@/domain/services/image.service";
 
-export default class DexieImageService {
+export default class DexieImageService implements ImageService {
   constructor(
     private readonly imageStorageRepository: ImageStorageRepository,
   ) {}

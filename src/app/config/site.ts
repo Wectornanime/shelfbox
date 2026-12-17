@@ -27,9 +27,19 @@ export const siteConfig = {
   ],
   navMenuItems: [
     {
-      label: "Home",
+      label: "Coleções",
       href: "/",
-      icon: "HomeIcon",
+      icon: "collections",
+    },
+    {
+      label: "Galeria",
+      href: "/gallery",
+      icon: "gallery",
+    },
+    {
+      label: "Desejos",
+      href: "/wishlist",
+      icon: "wishlist",
     },
   ],
   links: {

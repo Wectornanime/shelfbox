@@ -10,6 +10,7 @@ interface ShelfBoxImageProps {
   path: string;
   alt?: string;
   className?: string;
+  imageClassName?: string;
   onClick?: MouseEventHandler<HTMLDivElement>;
 }
 
@@ -17,6 +18,7 @@ export default function ShelfBoxImage({
   path,
   alt,
   className,
+  imageClassName,
   onClick,
 }: ShelfBoxImageProps) {
   const [url, setUrl] = useState<string | null>(null);
@@ -25,15 +27,28 @@ export default function ShelfBoxImage({
   useEffect(() => {
     let objectUrl: string | null = null;
 
-    async function load() {
-      const url = await imageService.get(path);
+    setUrl(null);
+    setIsLoading(true);
 
-      if (url) {
-        objectUrl = url;
-        setUrl(url);
-      }
-
+    if (!path) {
       setIsLoading(false);
+
+      return;
+    }
+
+    async function load() {
+      try {
+        const url = await imageService.get(path);
+
+        if (url) {
+          objectUrl = url;
+          setUrl(url);
+        }
+      } catch {
+        setUrl(null);
+      } finally {
+        setIsLoading(false);
+      }
     }
 
     load();
@@ -59,7 +74,10 @@ export default function ShelfBoxImage({
       ) : (
         <img
           alt={alt ?? "Preview da miniatura"}
-          className="absolute inset-0 h-full w-full object-cover"
+          className={clsx(
+            "absolute inset-0 h-full w-full",
+            imageClassName ?? "object-cover",
+          )}
           src={url ?? "/no-image-found-360x250.png"}
         />
       )}

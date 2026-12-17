@@ -4,7 +4,7 @@ import MiniatureRepository from "@/domain/repositories/miniature.repository";
 
 describe("GetMiniatureByIdCase", () => {
   let miniatureRepository: jest.Mocked<MiniatureRepository>;
-  let useCase: GetMiniatureByIdCase;
+  let sut: GetMiniatureByIdCase;
 
   beforeEach(() => {
     miniatureRepository = {
@@ -14,23 +14,24 @@ describe("GetMiniatureByIdCase", () => {
       update: jest.fn(),
       delete: jest.fn(),
       findByCollectionId: jest.fn(),
+      findFilterOptions: jest.fn(),
     };
 
-    useCase = new GetMiniatureByIdCase(miniatureRepository);
+    sut = new GetMiniatureByIdCase(miniatureRepository);
   });
 
   it("should reject when the id is missing", async () => {
-    const sut = useCase.execute("");
+    const result = sut.execute("");
 
-    await expect(sut).rejects.toThrow("The miniature id is required.");
+    await expect(result).rejects.toThrow("The miniature id is required.");
 
     expect(miniatureRepository.findById).not.toHaveBeenCalled();
   });
 
   it("should reject when the id contains only whitespace", async () => {
-    const sut = useCase.execute(" ");
+    const result = sut.execute(" ");
 
-    await expect(sut).rejects.toThrow("The miniature id is required.");
+    await expect(result).rejects.toThrow("The miniature id is required.");
 
     expect(miniatureRepository.findById).not.toHaveBeenCalled();
   });
@@ -40,7 +41,7 @@ describe("GetMiniatureByIdCase", () => {
 
     miniatureRepository.findById.mockResolvedValue(null);
 
-    const result = await useCase.execute(miniatureId);
+    const result = await sut.execute(miniatureId);
 
     expect(miniatureRepository.findById).toHaveBeenCalledWith(miniatureId);
     expect(result).toBeNull();
@@ -56,7 +57,9 @@ describe("GetMiniatureByIdCase", () => {
       brand: "Hot Wheels" as const,
       scale: "1:64",
       favorite: false,
+      acquired: true,
       images: [],
+      tagIds: [],
       quantity: 1,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -64,7 +67,7 @@ describe("GetMiniatureByIdCase", () => {
 
     miniatureRepository.findById.mockResolvedValue(miniature);
 
-    const result = await useCase.execute(miniatureId);
+    const result = await sut.execute(miniatureId);
 
     expect(miniatureRepository.findById).toHaveBeenCalledWith(miniatureId);
     expect(result).toEqual(miniature);

@@ -3,6 +3,7 @@ export default interface Collection {
   name: string;
   icon?: string; // path
   description?: string;
+  tagIds: string[];
   createdAt: Date;
   updatedAt: Date;
 }

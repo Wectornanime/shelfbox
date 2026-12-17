@@ -35,7 +35,7 @@ export default function Fab({
         className={`
           fixed
           right-6
-          bottom-6
+          bottom-24
           z-50
           shadow-lg
           shadow-primary/30

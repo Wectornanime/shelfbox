@@ -1,9 +1,13 @@
 import Collection from "@/domain/entities/Collection";
 import { UpdateCollection } from "@/domain/models/collection.model";
+import { TagResolver } from "@/domain/models/tag.model";
 import CollectionRepository from "@/domain/repositories/collection.repository";
 
 export default class UpdateCollectionCase {
-  constructor(private readonly repository: CollectionRepository) {}
+  constructor(
+    private readonly repository: CollectionRepository,
+    private readonly resolveTagsCase: TagResolver,
+  ) {}
 
   async execute({ id, data }: UpdateCollection): Promise<Collection> {
     // validation
@@ -33,10 +37,18 @@ export default class UpdateCollectionCase {
       }
     }
 
+    // resolve tags
+    const { tags, ...collectionData } = data;
+    const tagIds =
+      tags !== undefined
+        ? await this.resolveTagsCase.execute(tags)
+        : (collection.tagIds ?? []);
+
     // create entity
     const updatedCollection: Collection = {
       ...collection,
-      ...data,
+      ...collectionData,
+      tagIds,
       updatedAt: new Date(),
     };
 

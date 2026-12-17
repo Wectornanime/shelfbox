@@ -4,7 +4,7 @@ import MiniatureRepository from "@/domain/repositories/miniature.repository";
 
 describe("ListMiniatureCase", () => {
   let miniatureRepository: jest.Mocked<MiniatureRepository>;
-  let useCase: ListMiniatureCase;
+  let sut: ListMiniatureCase;
 
   beforeEach(() => {
     miniatureRepository = {
@@ -14,15 +14,16 @@ describe("ListMiniatureCase", () => {
       update: jest.fn(),
       delete: jest.fn(),
       findByCollectionId: jest.fn(),
+      findFilterOptions: jest.fn(),
     };
 
-    useCase = new ListMiniatureCase(miniatureRepository);
+    sut = new ListMiniatureCase(miniatureRepository);
   });
 
   it("should return an empty list when there are no miniatures", async () => {
     miniatureRepository.findAll.mockResolvedValue([]);
 
-    const result = await useCase.execute();
+    const result = await sut.execute();
 
     expect(miniatureRepository.findAll).toHaveBeenCalled();
     expect(result).toEqual(expect.any(Array));
@@ -37,7 +38,9 @@ describe("ListMiniatureCase", () => {
         brand: "Hot Wheels" as const,
         scale: "1:64",
         favorite: false,
+        acquired: true,
         images: [],
+        tagIds: [],
         quantity: 1,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -49,7 +52,9 @@ describe("ListMiniatureCase", () => {
         brand: "Maisto" as const,
         scale: "1:18",
         favorite: true,
+        acquired: false,
         images: [],
+        tagIds: [],
         quantity: 1,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -58,7 +63,7 @@ describe("ListMiniatureCase", () => {
 
     miniatureRepository.findAll.mockResolvedValue(miniatures);
 
-    const result = await useCase.execute();
+    const result = await sut.execute();
 
     expect(result).toEqual(miniatures);
 
